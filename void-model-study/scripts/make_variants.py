@@ -14,6 +14,12 @@ How it works (EAM energy = sum of F(rho) + 1/2 sum of phi(r)):
   occur only at surfaces. The perfect crystal, also when stretched, has a higher
   density, so only the surface energy changes.
 
+* "drive" copies (added later, see PLAN.md): a small bump between 2.87 and
+  3.33 A changes how fast shear stress builds up when the crystal is stretched.
+  The slip barrier is then set back to its old value with the "usf" bump. The
+  unstretched crystal at 0 K has no neighbours there, so its lattice constant and
+  elastic constants stay the same.
+
 These copies are test tools. They are not better models of real aluminum.
 """
 import json
@@ -26,6 +32,7 @@ import properties as P
 
 BASE = "mishin1999"
 R0, RH = 3.45, 0.40                 # centre and half width of the phi bump, A
+Q0, QH = 3.10, 0.23                 # same for the "drive" copies, A
 D0, DH = 0.62, 0.22                 # same for F, in units of the bulk density
 
 
@@ -62,20 +69,20 @@ def bulk_density(rho, dr, a):
     return float(np.interp(d, np.arange(len(rho)) * dr, rho).sum())
 
 
-def build(name, dphi, dF):
+def build(name, dphi, dF, dq=0.0):
     head, drho, dr, F, rho, z2r = read_setfl(ROOT / "potentials" / "Al99.eam.alloy")
     r = np.arange(len(z2r)) * dr
     d = np.arange(len(F)) * drho
     db = bulk_density(rho, dr, 4.05)
-    z2r += dphi * bump(r, R0, RH) * r
+    z2r += (dphi * bump(r, R0, RH) + dq * bump(r, Q0, QH)) * r
     F += dF * bump(d / db, D0, DH)
     f = ROOT / "potentials" / "variants" / f"{name}.eam.alloy"
     f.parent.mkdir(exist_ok=True)
-    write_setfl(f, head, F, rho, z2r, f"{name}: phi bump {dphi:+.6f} eV at {R0} A, F bump {dF:+.6f} eV at {D0} of the bulk density")
+    write_setfl(f, head, F, rho, z2r, f"{name}: phi bump {dphi:+.6f} eV at {R0} A, F bump {dF:+.6f} eV at {D0} of the bulk density, phi bump {dq:+.6f} eV at {Q0} A")
     m = json.loads((ROOT / "models.json").read_text(encoding="utf-8"))
     m[name] = {"kind": "variant", "label": name, "pair_style": "eam/alloy",
                "file": f"potentials/variants/{name}.eam.alloy", "element": "Al",
-               "base": BASE, "dphi": dphi, "dF": dF}
+               "base": BASE, "dphi": dphi, "dF": dF, "dq": dq}
     (ROOT / "models.json").write_text(json.dumps(m, indent=1), encoding="utf-8")
 
 
@@ -102,6 +109,31 @@ def solve(name, what, target):
     print(f"{name}: height {x1:+.6f} eV, {what} {y1:.1f} mJ/m^2 (target {target})", flush=True)
 
 
+def shear5(name):
+    a, _ = P.bulk(name)
+    S = P.cold_stress(name, a, [np.diag([1, 1.05, 1])], "d5")[0][1]
+    return S[1, 1] - S[0, 0]
+
+
+def solve_drive(name, target, barrier):
+    """Find two bump heights: shear stress = target, slip barrier unchanged."""
+    x = np.array([0.0, 0.0])                       # usf bump, drive bump
+
+    def g(x):
+        build(name, x[0], 0.0, x[1])
+        return np.array([measure(name, "usf") - barrier, 100 * (shear5(name) - target)])
+
+    y = g(x)
+    for _ in range(8):
+        J = np.array([(g(x + d) - y) / d.sum() for d in np.diag([1e-3, 5e-4])]).T
+        x = x - np.linalg.solve(J, y)
+        y = g(x)
+        if abs(y[0]) < 0.6 and abs(y[1]) < 1:
+            break
+    print(f"{name}: heights {x[0]:+.6f} and {x[1]:+.6f} eV, shear stress {shear5(name):.3f} GPa, barrier {y[0] + barrier:.1f} mJ/m^2", flush=True)
+
+
+DRIVE = {"drive_16": 1.6, "drive_20": 2.0, "drive_31": 3.1}
 TARGETS = {"usf": {"usf_105": 105, "usf_145": 145, "usf_170": 170, "usf_195": 195},
            "surf": {"surf_0700": 700, "surf_1150": 1150, "surf_1350": 1350}}
 
@@ -110,3 +142,6 @@ if __name__ == "__main__":
         for name, target in t.items():
             if name not in models() or "--force" in sys.argv:
                 solve(name, what, target)
+    for name, target in DRIVE.items():
+        if name not in models() or "--force" in sys.argv:
+            solve_drive(name, target, 121.97)

@@ -59,7 +59,7 @@ def find_lammps():
 def lammps_command(infile, variables=None, threads=None, screen=False):
     s = settings()
     n = int(threads or s["threads_per_run"])
-    cmd = [find_lammps(), "-in", str(infile)]
+    cmd = [find_lammps(), "-in", str(infile), "-log", "none"]
     if n > 1:
         cmd += ["-sf", "omp", "-pk", "omp", str(n)]
     cmd += [str(x) for x in s.get("lammps_extra_args", [])]

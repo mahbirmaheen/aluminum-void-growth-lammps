@@ -4,3 +4,6 @@ runs/
 inputs/models/
 __pycache__/
 *.tmp
+potentials/MgAl.rann
+log.lammps
+*.dump

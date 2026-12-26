@@ -41,12 +41,20 @@ def void_volume(box, xyz):
 def measure_run(run, folder, minutes=None):
     c = np.loadtxt(folder / "curve.txt")
     rate = run["rate"]
-    steps, vols = [], []
+    steps, vols, slabs = [], [], {}
+    keep = str(run["seed"]) == "11137" and run["group"] != "rate"     # pictures: first seed only
     for f in sorted(folder.glob("frame.*.dump")):
-        s, box, xyz, _ = read_frame(f)
+        s, box, xyz, cna = read_frame(f)
         steps.append(s)
         vols.append(void_volume(box, xyz))
+        e = s * 0.002 * rate
+        if keep and abs(e * 100 - round(e * 100)) < 1e-6:      # one slice at every 1 % strain
+            m = abs(xyz[:, 2] - box[2].mean()) < 4.1
+            slabs[f"e{round(e * 100):02d}"] = np.column_stack([xyz[m], cna[m]]).astype(np.float32)
     v = np.interp(c[:, 0], np.array(steps) * 0.002 * rate, vols)
+    if slabs:
+        (RESULTS / "slices").mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(RESULTS / "slices" / f"{run['id']}.npz", **slabs)
     d = RESULTS / "void"
     d.mkdir(parents=True, exist_ok=True)
     info = {k: run[k] for k in run}

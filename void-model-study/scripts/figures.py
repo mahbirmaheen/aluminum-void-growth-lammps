@@ -1,0 +1,253 @@
+"""All figures of the study. Style: closed box, no gridlines, one idea per panel."""
+import json
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+from common import RESULTS, models
+
+BLUE, ORANGE, AQUA, GRAY, INK, SOFT = "#257de0", "#f47230", "#00a583", "#b9bec5", "#191919", "#666666"
+plt.rcParams.update({
+    "font.family": "DejaVu Sans", "font.size": 11, "axes.titlesize": 12, "axes.titleweight": "bold",
+    "axes.titlelocation": "left", "axes.labelsize": 11, "axes.edgecolor": INK, "axes.linewidth": 1.0,
+    "axes.grid": False, "xtick.direction": "in", "ytick.direction": "in", "legend.frameon": False,
+    "legend.fontsize": 10, "figure.dpi": 110, "savefig.dpi": 220, "text.color": INK,
+    "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK,
+})
+FIG = RESULTS / "figures"
+
+
+def label(k):
+    return models()[k]["label"]
+
+
+def save(fig, name):
+    FIG.mkdir(parents=True, exist_ok=True)
+    fig.savefig(FIG / f"{name}.png", bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+
+
+def place_labels(ax, pts, size=9.5):
+    """Put a name beside each point; try eight places and keep the first free one."""
+    fig = ax.figure
+    fig.canvas.draw()
+    rend = fig.canvas.get_renderer()
+    box = ax.get_window_extent()
+    px = [ax.transData.transform((x, y)) for x, y, _ in pts]
+    used = [matplotlib.transforms.Bbox.from_bounds(a - 7, b - 7, 14, 14) for a, b in px]
+    spots = [(9, 0, "left", "center"), (-9, 0, "right", "center"), (0, 9, "center", "bottom"), (0, -9, "center", "top"),
+             (8, 8, "left", "bottom"), (8, -8, "left", "top"), (-8, 8, "right", "bottom"), (-8, -8, "right", "top"),
+             (0, 20, "center", "bottom"), (0, -20, "center", "top"), (14, 18, "left", "bottom"), (14, -18, "left", "top")]
+    for (x, y, name) in pts:
+        for dx, dy, ha, va in spots:
+            t = ax.annotate(name, (x, y), (dx, dy), textcoords="offset points", ha=ha, va=va, fontsize=size, color=INK)
+            b = t.get_window_extent(rend)
+            inside = b.x0 > box.x0 + 3 and b.x1 < box.x1 - 3 and b.y0 > box.y0 + 3 and b.y1 < box.y1 - 3
+            if inside and not any(b.overlaps(u) for u in used):
+                used.append(b)
+                break
+            t.remove()
+        else:
+            print("no free place for the label", name)
+
+
+# ---- 1. what the simulation shows -------------------------------------------
+def fig_slices(M):
+    f = RESULTS / "slices" / "models_mishin1999_s1.npz"
+    if not f.exists():
+        return
+    z = np.load(f)
+    want = [k for k in ("e00", "e06", "e08", "e10") if k in z]
+    fig, axs = plt.subplots(1, len(want), figsize=(3.1 * len(want), 3.9), constrained_layout=True)
+    for ax, k in zip(axs, want):
+        a = z[k]
+        a = a[np.argsort(a[:, 2])]
+        c, s = a[:, 3].astype(int), 3.2
+        for m, col in ((c == 1, "#c9d8ea"), ((c != 1) & (c != 2), "#33363b"), (c == 2, ORANGE)):
+            ax.scatter(a[m, 0] / 10, a[m, 1] / 10, s=s, c=col, lw=0)
+        ax.set_aspect("equal")
+        ax.set_xlim(a[:, 0].min() / 10, a[:, 0].max() / 10)
+        ax.set_ylim(a[:, 1].min() / 10, a[:, 1].max() / 10)
+        ax.set_title(f"{int(k[1:])} % strain")
+        ax.set_xlabel("x (nm)")
+    axs[0].set_ylabel("y, pulling direction (nm)")
+    h = [plt.Line2D([], [], marker="o", ls="", ms=7, color=c) for c in ("#c9d8ea", "#33363b", ORANGE)]
+    fig.legend(h, ["perfect crystal", "void surface or disordered", "stacking fault"], loc="outside lower center", ncol=3)
+    save(fig, "fig1_void_growth")
+
+
+# ---- 2. curves of all published models --------------------------------------
+def fig_curves(S, curves):
+    pub = S["published"]
+    e = np.arange(0.0005, 0.1096, 0.0005)
+    show = {"mishin1999": BLUE, "mendelev2008": ORANGE, "zhou2004": AQUA}
+    fig, axs = plt.subplots(1, 2, figsize=(10.4, 4.3), constrained_layout=True)
+    for k in sorted(pub, key=lambda k: k in show):
+        c = [v for r, v in curves.items() if r.startswith(f"models_{k}_s")]
+        s = np.mean([np.interp(e, d["e"], np.convolve(d["syy"], np.ones(5) / 5, "same")) for d in c], 0)
+        v = np.mean([np.interp(e, d["e"], d["vol"]) / d["vol"][:3].mean() for d in c], 0)
+        col, lw, zo = show.get(k, GRAY), 2.2 if k in show else 1.3, 3 if k in show else 1
+        axs[0].plot(100 * e[2:-3], s[2:-3], color=col, lw=lw, zorder=zo)
+        axs[1].plot(100 * e, v, color=col, lw=lw, zorder=zo)
+    axs[1].axhline(1.5, color=INK, lw=1, ls=(0, (4, 3)))
+    axs[1].text(0.4, 1.56, "growth strain is read here (1.5 times)", fontsize=9.5, color=INK)
+    axs[0].set(xlabel="strain (%)", ylabel="tensile stress (GPa)", title="a  Stress", xlim=(0, 11), ylim=(0, None))
+    axs[1].set(xlabel="strain (%)", ylabel="void volume / starting volume", title="b  Void volume", xlim=(0, 11), ylim=(0.8, 5))
+    h = [plt.Line2D([], [], color=c, lw=2.2) for c in show.values()] + [plt.Line2D([], [], color=GRAY, lw=1.5)]
+    fig.legend(h, [label(k) for k in show] + [f"the other {len(pub) - 3} models"], loc="outside lower center", ncol=4)
+    save(fig, "fig2_curves")
+
+
+# ---- 3. models against seeds ------------------------------------------------
+def fig_spread(M, S, runs):
+    pub = sorted(S["published"], key=lambda k: M[k]["growth_strain"])
+    fig, axs = plt.subplots(1, 2, figsize=(10.4, 4.6), sharey=True, constrained_layout=True)
+    for ax, o, t, u in ((axs[0], "growth_strain", "a  When the void grows", "growth strain (%)"),
+                        (axs[1], "peak_stress", "b  Highest stress", "peak stress (GPa)")):
+        for i, k in enumerate(pub):
+            v = [r[o] for r in runs if r["group"] == "models" and r["model"] == k]
+            ax.plot(v, [i] * len(v), "o", ms=6, color=GRAY, mec="white", mew=.6)
+            ax.plot(M[k][o], i, "o", ms=9, color=BLUE, mec="white", mew=1)
+        ax.set(title=t, xlabel=u, ylim=(-.6, len(pub) - .4))
+    axs[0].set_yticks(range(len(pub)), [label(k) for k in pub])
+    for ax in axs:
+        ax.tick_params(axis="y", length=0)
+    h = [plt.Line2D([], [], marker="o", ls="", ms=m, color=c) for m, c in ((9, BLUE), (6, GRAY))]
+    fig.legend(h, ["mean of five seeds", "one seed"], loc="outside lower center", ncol=2)
+    save(fig, "fig3_models_and_seeds")
+
+
+# ---- 4. fault curves --------------------------------------------------------
+def fig_fault(P):
+    x = np.linspace(0, 1, 21)
+    fig, axs = plt.subplots(1, 2, figsize=(10.4, 4.3), sharey=True, constrained_layout=True)
+    for k in models("published"):
+        if k != "mishin1999" and k in P:
+            axs[0].plot(x, P[k]["curve_uni5"], color=GRAY, lw=1.3)
+    for ax in axs:
+        ax.plot(x, P["mishin1999"]["curve_uni5"], color=BLUE, lw=2.4)
+    for k in models("variant"):
+        if k.startswith("usf") and k in P:
+            axs[1].plot(x, P[k]["curve_uni5"], color=ORANGE, lw=1.6)
+            axs[1].annotate(f"{P[k]['usf_uni5']:.0f}", (x[int(np.argmax(P[k]['curve_uni5'][:-3]))], P[k]["usf_uni5"]), (0, 4),
+                            textcoords="offset points", ha="center", fontsize=9.5)
+    axs[0].set(title="a  Published models", ylabel="fault energy at 5 % strain (mJ/m²)", xlabel="slip (0 = perfect, 1 = stacking fault)", xlim=(0, 1))
+    axs[1].set(title="b  Edited copies of Mishin 1999", xlabel="slip (0 = perfect, 1 = stacking fault)", xlim=(0, 1), ylim=(-30, 220))
+    h = [plt.Line2D([], [], color=c, lw=w) for c, w in ((BLUE, 2.4), (GRAY, 1.5), (ORANGE, 1.8))]
+    fig.legend(h, ["Mishin 1999", "other published models", "edited slip barrier (peak value shown)"], loc="outside lower center", ncol=3)
+    save(fig, "fig4_slip_barrier")
+
+
+# ---- 5. the controlled test -------------------------------------------------
+def fig_edited(P, M, S, runs):
+    fig, axs = plt.subplots(1, 2, figsize=(10.4, 4.4), sharey=True, constrained_layout=True)
+    for ax, fam, q, col, t, xl in ((axs[0], "usf_", "usf_uni5", ORANGE, "a  Only the slip barrier changed", "slip barrier at 5 % strain (mJ/m²)"),
+                                   (axs[1], "surf_", "surf", AQUA, "b  Only the surface energy changed", "surface energy (mJ/m²)")):
+        rr = [r for r in runs if r["group"] in ("models", "edited") and (r["model"] == "mishin1999" or r["model"].startswith(fam))]
+        x = np.array([P[r["model"]][q] for r in rr])
+        for r, xi in zip(rr, x):
+            ax.plot(xi, r["growth_strain"], "o", ms=7.5, color=BLUE if r["model"] == "mishin1999" else col, mec="white", mew=.8)
+        L = S["effect"][q]["growth_strain"]
+        g = np.linspace(x.min(), x.max(), 5)
+        ax.plot(g, L["intercept"] + L["slope"] * g, color=INK, lw=1.4, zorder=0)
+        ax.set(title=t, xlabel=xl)
+    axs[0].set_ylabel("growth strain (%)")
+    h = [plt.Line2D([], [], marker="o", ls="", ms=8, color=c) for c in (BLUE, ORANGE, AQUA)] + [plt.Line2D([], [], color=INK, lw=1.4)]
+    fig.legend(h, ["Mishin 1999, unedited", "slip barrier edited", "surface energy edited", "straight-line fit"], loc="outside lower center", ncol=4)
+    save(fig, "fig5_edited_models")
+
+
+# ---- 6. published models against the main candidate -------------------------
+def fig_published(P, M, S, best):
+    pub = S["published"]
+    qs = ["usf_uni5", best] if best != "usf_uni5" else ["usf_uni5", "surf"]
+    from analyze import PROPS
+    fig, axs = plt.subplots(1, 2, figsize=(11.4, 5.0), sharey=True, constrained_layout=True)
+    for ax, q, a in zip(axs, qs, "ab"):
+        name, unit = PROPS[q]
+        x, y = [P[k][q] for k in pub], [M[k]["growth_strain"] for k in pub]
+        sd = [M[k]["growth_strain_sd"] for k in pub]
+        ax.errorbar(x, y, sd, fmt="o", ms=8, color=BLUE, mec="white", mew=.8, ecolor=BLUE, elinewidth=1.3, capsize=0)
+        w, h = max(x) - min(x), max(y) - min(y)
+        ax.set_xlim(min(x) - .16 * w, max(x) + .16 * w)
+        ax.set_ylim(min(y) - .15 * h, max(y) + .15 * h)
+        c = next(c for c in S["correlations"] if c["outcome"] == "growth_strain" and c["property"] == q)
+        ax.set(xlabel=(name + (f" ({unit})" if unit else "")), title=f"{a}  Rank correlation {c['rho']:+.2f}")
+    axs[0].set_ylabel("growth strain (%)")
+    fig.canvas.draw()
+    for ax, q in zip(axs, qs):
+        place_labels(ax, [(P[k][q], M[k]["growth_strain"], label(k)) for k in pub], 9)
+    save(fig, "fig6_published_models")
+
+
+# ---- 7. nine properties -----------------------------------------------------
+def fig_nine(S):
+    from analyze import PROPS
+    c = sorted((c for c in S["correlations"] if c["outcome"] == "growth_strain"), key=lambda c: abs(c["rho"]))
+    fig, ax = plt.subplots(figsize=(9.4, 4.6), constrained_layout=True)
+    for i, r in enumerate(c):
+        ax.plot([r["loo_min"], r["loo_max"]], [i, i], color=GRAY, lw=5, solid_capstyle="round", zorder=1)
+        ax.plot(r["rho"], i, "o", ms=9, color=BLUE, mec="white", mew=1, zorder=2)
+    ax.axvline(0, color=INK, lw=1)
+    ax.set_yticks(range(len(c)), [PROPS[r["property"]][0] for r in c])
+    ax.tick_params(axis="y", length=0)
+    ax.set(xlim=(-1, 1), ylim=(-.6, len(c) - .4), xlabel="rank correlation with the growth strain (0 = none, 1 or -1 = perfect order)")
+    h = [plt.Line2D([], [], marker="o", ls="", ms=9, color=BLUE), plt.Line2D([], [], color=GRAY, lw=5)]
+    fig.legend(h, [f"all {len(S['published'])} models", "range when one model is left out"], loc="outside lower center", ncol=2)
+    save(fig, "fig7_nine_properties")
+
+
+# ---- 8. do the edited-model effects explain the published models? -----------
+def fig_transfer(M, S):
+    T = S["transfer"]["growth_strain"]
+    pub = S["published"]
+    x, y = [T["predicted"][k] for k in pub], [T["actual"][k] for k in pub]
+    lo, hi = min(x + y), max(x + y)
+    d = .12 * (hi - lo)
+    fig, ax = plt.subplots(figsize=(6.4, 6.0), constrained_layout=True)
+    ax.plot([lo - d, hi + d], [lo - d, hi + d], color=INK, lw=1.2, zorder=0)
+    ax.plot(x, y, "o", ms=9, color=BLUE, mec="white", mew=1)
+    ax.set(xlim=(lo - d, hi + d), ylim=(lo - d, hi + d), xlabel="growth strain expected from slip barrier and surface energy (%)", ylabel="growth strain in the simulation (%)")
+    ax.set_aspect("equal")
+    place_labels(ax, list(zip(x, y, [label(k) for k in pub])))
+    save(fig, "fig8_expected_and_found")
+
+
+# ---- 9. checks --------------------------------------------------------------
+def fig_checks(M, S):
+    c = S["checks"]["rate_1e10"]["growth_strain"]
+    if len(c) < 3:
+        return
+    ks = sorted(c, key=lambda k: M[k]["growth_strain"])
+    slow, big = S["checks"]["rate_1e9"]["growth_strain"], S["checks"]["box_n40"]["growth_strain"]
+    fig, ax = plt.subplots(figsize=(8.6, 4.8), constrained_layout=True)
+    for i, k in enumerate(ks):
+        ax.plot(M[k]["growth_strain"], i, "o", ms=9, color=BLUE, mec="white", mew=1, zorder=3)
+        ax.plot(c[k], i, "D", ms=7, color=ORANGE, mec="white", mew=.8)
+        if k in slow:
+            ax.plot(slow[k], i, "s", ms=7.5, color=AQUA, mec="white", mew=.8)
+        if k in big:
+            ax.plot(big[k], i, "^", ms=9, color=INK, mec="white", mew=.8, zorder=4)
+    ax.set_yticks(range(len(ks)), [label(k) for k in ks])
+    ax.tick_params(axis="y", length=0)
+    ax.set(xlabel="growth strain (%)", ylim=(-.6, len(ks) - .4))
+    h = [plt.Line2D([], [], marker=m, ls="", ms=8, color=x) for m, x in (("o", BLUE), ("D", ORANGE), ("s", AQUA), ("^", INK))]
+    fig.legend(h, ["main runs (5 × 10⁹ per s)", "2 times faster", "5 times slower", "4 times larger box"], loc="outside lower center", ncol=4)
+    save(fig, "fig9_checks")
+
+
+def make_all(P, M, S, runs, curves):
+    c = [c for c in S["correlations"] if c["outcome"] == "growth_strain"]
+    best = max(c, key=lambda c: abs(c["rho"]))["property"]
+    fig_slices(M)
+    fig_curves(S, curves)
+    fig_spread(M, S, runs)
+    fig_fault(P)
+    fig_edited(P, M, S, runs)
+    fig_published(P, M, S, best)
+    fig_nine(S)
+    fig_transfer(M, S)
+    fig_checks(M, S)
+    print("figures are in", FIG)

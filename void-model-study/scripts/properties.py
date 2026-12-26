@@ -219,7 +219,8 @@ def all_properties(key):
     i = int(np.argmax(np.diff(syy) < 0)) if np.any(np.diff(syy) < 0) else len(syy) - 1
     p["ideal_stress"], p["ideal_strain"] = float(syy[i]), float(eps[i])
     p["uniaxial_curve"] = [float(x) for x in syy]
-    p["s5"] = float(np.interp(0.05, eps, syy))
+    p["s5"] = float(np.interp(0.05, eps, syy))            # tension along the pull
+    p["d5"] = float(np.interp(0.05, eps, syy - sxx))      # shear stress (difference)
     s = surfaces(key, a, e)
     p["surf111"], p["surf100"], p["surf110"] = s["111"], s["100"], s["110"]
     p["surf"] = (s["111"] + s["100"] + s["110"]) / 3
