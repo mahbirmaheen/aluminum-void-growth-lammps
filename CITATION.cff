@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it as below, together with the potential in potentials/README.md."
+title: "Molecular dynamics of void growth in single-crystal aluminum"
+type: software
+authors:
+  - family-names: "Maheen"
+    given-names: "Mahbir Ahmed"
+repository-code: "https://github.com/mahbirmaheen/lammps-aluminum-void-fracture"
+license: MIT
