@@ -16,13 +16,15 @@ def _run(group, model, seed, tag="", **change):
 def all_runs():
     runs = []
     pub, var = list(models("published")), list(models("variant"))
-    # 1. every published model with five random seeds
+    # 1. every published model with three random seeds (five were planned, see PLAN.md)
     # 2. every edited model with three seeds (its unedited parent is in group 1)
-    for s in range(1, 6):
+    for s in range(1, 4):
         runs += [_run("models", k, s) for k in pub]
-        if s <= 3:
-            runs += [_run("edited", k, s, maxstrain=0.13 if k in ("usf_170", "usf_195") else 0.11) for k in var]
-    # 3. checks: does the order of the models survive another speed, a larger
+        runs += [_run("edited", k, s, maxstrain=0.13 if k in ("usf_170", "usf_195") else 0.11) for k in var]
+    # 3. the same void at 10 K, where the 0 K properties are the real ones
+    #    (PLAN.md, change 3)
+    runs += [_run("cold", k, 1, T=10, maxstrain=0.15, teq=2.0) for k in pub + var]
+    # 4. checks: does the order of the models survive another speed, a larger
     #    box or a smaller void?
     runs += [_run("rate", k, 1, "1e10", rate=0.01) for k in pub]
     few = ["mishin1999", "mendelev2008"]

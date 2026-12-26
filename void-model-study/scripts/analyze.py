@@ -53,7 +53,11 @@ def outcomes(info, d):
     fe = np.arange(0, d["e"][-1] + 1e-9, 0.0025)         # strains of the saved frames
     v = np.interp(fe, d["e"], d["vol"])
     v0 = v[:3].mean()
-    o = {"v0": v0}
+    o = {"v0": float(v0)}
+    if v0 < 100:                      # the void closed by itself before the pull
+        o.update({k: float("nan") for k in ("growth_strain", "growth14", "growth20", "yield_strain", "max_shear",
+                                            "peak_stress", "peak_strain", "growth_stress")}, yield_at_end=False, peak_at_end=False)
+        return o
     for name, k in (("growth_strain", 1.5), ("growth14", 1.4), ("growth20", 2.0)):
         o[name] = 100 * crossing(fe, v / v0, k)
     n = 11
@@ -162,21 +166,33 @@ def compute():
             M[k][o] = float(np.mean(v))
             M[k][o + "_sd"] = float(np.std(v, ddof=1)) if len(v) > 1 else 0.0
     write(RESULTS / "by_model.csv", list(M.values()))
-    pub = [k for k in models("published") if k in M]
+    # PLAN.md, change 1: compare only models that keep at least 90 % of the void
+    # at rest (measured against the parent model, box size taken into account)
+    for k in M:
+        M[k]["void_kept"] = M[k]["v0"] / M["mishin1999"]["v0"] * (P["mishin1999"]["a300"] / P[k]["a300"]) ** 3
+    allpub = [k for k in models("published") if k in M]
+    pub = [k for k in allpub if M[k]["void_kept"] >= 0.9]
     var = [k for k in models("variant") if k in M]
-    S = {"published": pub, "edited": var, "n_runs": len(runs)}
+    S = {"published": pub, "all_published": allpub, "edited": var, "n_runs": len(runs),
+         "void_kept": {k: M[k]["void_kept"] for k in allpub}}
     S["spread"] = {o: seed_against_model([r for r in runs if r["group"] == "models"], pub, o) for o in [*OUTCOMES, "growth_stress"]}
     C = correlations(P, M, pub)
     write(RESULTS / "correlations.csv", C)
     S["correlations"] = C
-    S["correlations_without_zhou"] = correlations(P, M, [k for k in pub if k != "zhou2004"])
+    S["correlations_with_zhou"] = correlations(P, M, [k for k in allpub if k in pub or k == "zhou2004"])
     for name, o in (("growth14", "growth14"), ("growth20", "growth20")):
         S[f"rho_{name}"] = {q: spearman([P[k][q] for k in pub], [M[k][o] for k in pub]) for q in PROPS}
     # effect of one property at a time, from the edited models (single runs, not means)
     S["effect"] = {}
-    for fam, q in (("usf", "usf_uni5"), ("surf", "surf")):
+    for fam, q in (("usf", "usf_uni5"), ("surf", "surf"), ("drive", "d5")):
         rr = [r for r in main if r["model"] == "mishin1999" or r["model"].startswith(fam + "_")]
+        if len({r["model"] for r in rr}) < 3:
+            continue
         S["effect"][q] = {o: line([P[r["model"]][q] for r in rr], [r[o] for r in rr]) for o in [*OUTCOMES, "growth_stress", "growth14", "growth20"]}
+    # the same line for all edited copies against the ratio
+    rr = [r for r in main if r["model"] == "mishin1999" or r["model"].startswith(("usf_", "drive_"))]
+    S["ratio_edited"] = {"rho": spearman([P[k]["ratio"] for k in dict.fromkeys(r["model"] for r in rr)],
+                                         [M[k]["growth_strain"] for k in dict.fromkeys(r["model"] for r in rr)])}
     # do these two effects explain the published models?
     S["transfer"] = {}
     for o in OUTCOMES:

@@ -10,6 +10,8 @@
   all          properties, void, analyze
 
 Finished runs are skipped, so you can stop with Ctrl+C and start again later.
+To stop without losing work, make an empty file called STOP in this folder: the
+runs that are going will finish and no new ones start.
 Settings (LAMMPS path, cores) are in settings.json. Works on Windows and Linux.
 """
 import json
@@ -43,8 +45,8 @@ def one_run(run, a300, keep=False):
     if out.exists():
         shutil.rmtree(out)                  # an unfinished earlier attempt
     out.mkdir(parents=True)
-    v = {k: run[k] for k in ("n", "r", "rate", "maxstrain", "seed", "teq", "sudden", "dstrain", "dframe") if k in run}
-    v.update(modelfile=model_file(run["model"]), a=f"{a300[run['model']]:.5f}", out=out.relative_to(ROOT).as_posix())
+    v = {k: run[k] for k in ("n", "r", "T", "rate", "maxstrain", "seed", "teq", "dstrain", "dframe") if k in run}
+    v.update(modelfile=model_file(run["model"]), a=f"{lattice(run, a300):.5f}", out=out.relative_to(ROOT).as_posix())
     t0 = time.time()
     run_lammps("inputs/void.in", v)
     measure_run(run, out, minutes=(time.time() - t0) / 60)
@@ -52,6 +54,16 @@ def one_run(run, a300, keep=False):
         for f in out.glob("frame.*.dump"):
             f.unlink()
     return (time.time() - t0) / 60
+
+
+def lattice(run, a300):
+    """Lattice constant at the temperature of the run (straight line, 0 to 300 K)."""
+    f = RESULTS / "properties" / f"{run['model']}.json"
+    T = run.get("T", 300)
+    if T == 300:
+        return a300[run["model"]]
+    a0 = json.loads(f.read_text(encoding="utf-8"))["a0"]
+    return a0 + (a300[run["model"]] - a0) * T / 300
 
 
 def lattice_constants():
@@ -72,6 +84,8 @@ def run_void(groups=None):
     say(f"{len(todo)} void runs to do, {settings()['runs_at_once']} at a time")
 
     def job(r):
+        if (ROOT / "STOP").exists():
+            return
         try:
             say(f"done {r['id']} in {one_run(r, a300):.1f} min")
         except Exception as e:                       # one bad run must not stop the rest

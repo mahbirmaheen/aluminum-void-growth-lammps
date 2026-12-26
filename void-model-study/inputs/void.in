@@ -22,7 +22,6 @@ variable  teq        index  6.0       # rest before pulling, ps
 variable  seed       index  11001     # random seed for the starting velocities
 variable  dstrain    index  0.0005    # strain between two lines of curve.txt
 variable  dframe     index  0.0025    # strain between two saved atom pictures
-variable  sudden     index  0         # 1 = start with a jolt (control test)
 variable  out        index  runs/by_hand
 
 units         metal
