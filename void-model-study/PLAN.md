@@ -45,9 +45,9 @@ Nine, no more. The first is the main candidate.
 
 # Changes after the start
 
-Written on 26 December 2026 at 21:45 UTC, when one run of almost every model was finished, and before any of the runs described here were started.
+Written on 26 December 2026 at 21:35 UTC, when one run of almost every model was finished, and before any of the runs described here were started.
 
 1. **Two models cannot hold the void.** At 300 K and without any pull, the void closes completely in the Angelo model and shrinks by about a third in the Zhou model. "Volume 1.5 times the start" then means nothing for Angelo and something else for Zhou. The main comparison therefore uses only models that keep at least 90 % of the cut void after the rest. Results with Zhou are shown as a check. The closing itself is reported as a result.
 2. **A third family of edited models ("drive").** The first runs suggest that the slip barrier alone does not order the published models, but that property 9, slip resistance divided by shear stress, may. To test this directly, three more copies of Mishin 1999 are made. They keep the slip barrier at 122 mJ/m2 and change only how much shear stress the crystal builds up when stretched (1.6, 2.0 and 3.1 GPa at 5 % strain; the parent has 2.4). Three seeds each.
-   **Prediction before the runs:** if the ratio is what counts, less shear stress must delay growth and more must bring it forward. Read off the slip-barrier family (one seed), the growth strains should be about 8.4 % for 1.6 GPa, about 8.0 % for 2.0 GPa, and below 6.9 % for 3.1 GPa. If the slip barrier alone counts, all three stay near 7.7 %.
+   **Prediction before the runs:** if the ratio is what counts, less shear stress must delay growth and more must bring it forward. Read off the slip-barrier family (one seed), the growth strains should be about 8.4 % for 1.6 GPa, about 8.1 % for 2.0 GPa, and below 6.9 % for 3.1 GPa. If the slip barrier alone counts, all three stay near 7.7 %.
    A fourth copy (3.8 GPa) was made and dropped before any void run, because its fault curve had an unphysical dip in the middle.
