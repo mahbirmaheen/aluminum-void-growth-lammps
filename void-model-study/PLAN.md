@@ -1,0 +1,44 @@
+# Plan, written before the main runs
+
+Fixed on 26 December 2026 after three short pilot runs (Mishin, Mendelev and Zhou models, one seed each, twice the main strain rate, a guessed lattice constant for two of them). The pilots were used to choose the box, the strain range and the way of measuring growth. They are not part of the results.
+
+## Question
+
+Which property of an aluminum model decides when a void starts to grow?
+
+## Runs
+
+1. **Published models.** 11 EAM models of aluminum, 5 random seeds each. Same void, same box in unit cells, each model with its own lattice constant at 300 K.
+2. **Edited models.** Copies of the Mishin 1999 model in which only one property is changed: four with another unstable stacking fault energy, three with another surface energy, 3 seeds each. If the property matters, the void must react.
+3. **Checks.** Twice the strain rate for every published model; one fifth of the rate and a 4 times larger box for two models.
+
+## Which models are included
+
+Every pure-aluminum EAM model in the OpenKIM 2021 collection that (a) gives an FCC lattice constant within 1 % of 4.05 A at 0 K, (b) gives C11, C12 and C44 within 35 % of the Mishin values, and (c) is not a copy or older version of another one on the list. That leaves nine. Jacobsen 1987 is out by (a) and (b). To get two more, the aluminum parts of two alloy files are included: Voter-Chen (from a Co-Al file) and Angelo (from a Ni-Al-H file). Other alloy files that were looked at are out: Liu 1996 (Al-Mg), Mendelev 2009 (Al-Mg) and Apostol 2011 (Al-Cu) give the same aluminum as a model on the list, and Farkas 1996 (Nb-Ti-Al) and Mishin 2002 (Ni-Al) fail (a) or (b). The alloy files were not all checked.
+
+## What is measured
+
+- **Main outcome: growth strain.** The strain at which the void volume reaches 1.5 times its starting volume. Elastic stretching alone gives about 1.2 to 1.25 at 5 to 6 %. Repeated with 1.4 and 2.0 to see if the choice matters.
+- **Second: yield strain.** The strain at which the shear stress, syy - (sxx + szz)/2, is highest. After that the crystal slips faster than it is loaded.
+- **Third: peak stress.** The highest syy.
+
+## Which properties are tried
+
+Nine, no more. The first is the main candidate.
+
+1. unstable stacking fault energy at 5 % strain (the state around the void)
+2. stable stacking fault energy at 5 % strain
+3. highest slip resistance (steepest slope of the fault curve) at 5 % strain
+4. surface energy, mean of (111), (100) and (110)
+5. shear modulus on the slip plane
+6. shear stress in the perfect crystal at 5 % strain
+7. tensile stress in the perfect crystal at 5 % strain
+8. vacancy formation energy
+9. slip resistance divided by shear stress at 5 % strain (3 divided by 6)
+
+## How it is judged
+
+- The spread between models is compared with the spread between seeds first. If the models do not differ more than the seeds, the study stops there.
+- Rank correlation (Spearman) over the 11 models, with a permutation test that corrects for having tried 9 properties. The result is also repeated leaving out one model at a time, and without the Zhou model, which was already odd in the pilot.
+- The edited models give the effect of one property directly. The question is then whether that effect is large enough to explain the published models.
+- A negative or unclear answer is reported as it is.
