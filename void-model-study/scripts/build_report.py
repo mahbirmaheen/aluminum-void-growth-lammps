@@ -214,7 +214,7 @@ refs = [
     "V. V. Zhakhovskii, N. A. Inogamov, Y. V. Petrov, S. I. Ashitkov, K. Nishihara, Appl. Surf. Sci. 255, 9592 (2009). doi:10.1016/j.apsusc.2009.04.082",
     "L. Smith, D. Farkas, Comput. Mater. Sci. 147, 18 (2018). doi:10.1016/j.commatsci.2018.01.055",
     "Y. Li, Y. Mishin, Acta Mater. 312, 122243 (2026). doi:10.1016/j.actamat.2026.122243",
-    "V. A. Lubarda, M. S. Schneider, D. H. Kalantar, B. A. Remington, M. A. Meyers, Acta Mater. 52, 1397 (2004). doi:10.1016/j.actamat.2003.11.022",
+    "V. A. Lubarda, M. S. Schneider, D. H. Kalantar, B. R. Remington, M. A. Meyers, Acta Mater. 52, 1397 (2004). doi:10.1016/j.actamat.2003.11.022",
     "A. P. Thompson et al., Comput. Phys. Commun. 271, 108171 (2022). doi:10.1016/j.cpc.2021.108171",
     "E. B. Tadmor, R. S. Elliott, J. P. Sethna, R. E. Miller, C. A. Becker, JOM 63 (7), 17 (2011). doi:10.1007/s11837-011-0102-6",
     "V. P. Rajan, D. H. Warner, W. A. Curtin, Modelling Simul. Mater. Sci. Eng. 24, 025005 (2016). doi:10.1088/0965-0393/24/2/025005",
