@@ -185,5 +185,29 @@
   "dphi": -0.0020224274959522075,
   "dF": 0.0,
   "dq": -0.0027483313584047886
+ },
+ "tension_43": {
+  "kind": "variant",
+  "label": "tension_43",
+  "pair_style": "eam/alloy",
+  "file": "potentials/variants/tension_43.eam.alloy",
+  "element": "Al",
+  "base": "mishin1999",
+  "dphi": 0.0014349284628066882,
+  "dF": 0.0,
+  "dq": 0.0,
+  "dt": -0.0065864174573020025
+ },
+ "tension_63": {
+  "kind": "variant",
+  "label": "tension_63",
+  "pair_style": "eam/alloy",
+  "file": "potentials/variants/tension_63.eam.alloy",
+  "element": "Al",
+  "base": "mishin1999",
+  "dphi": -0.001441969370295899,
+  "dF": 0.0,
+  "dq": 0.0,
+  "dt": 0.006608370021073397
  }
 }

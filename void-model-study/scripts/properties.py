@@ -190,18 +190,20 @@ def vacancy(key, a, e0):
 
 
 # ---- lattice constant at 300 K ----------------------------------------------
-def lattice_300(key, a, T=300.0, steps=15000):
+def lattice_300(key, a, T=300.0, steps=15000, n=8):
+    if models()[key]["kind"] == "machine_learned":      # about 300 times slower
+        steps, n = 2500, 4
     t = f"""{HEAD}lattice fcc {a*1.004:.8f}
-region b block 0 8 0 8 0 8
+region b block 0 {n} 0 {n} 0 {n}
 create_box 1 b
 create_atoms 1 box
 {_pot(key)}timestep 0.002
 velocity all create {2*T} 4711 mom yes dist gaussian
 fix md all npt temp {T} {T} 0.1 iso 0 0 1.0
 thermo 1000
-run 5000
+run {steps//3}
 reset_timestep 0
-variable L equal lx/8
+variable L equal lx/{n}
 fix av all ave/time 5 {steps//5} {steps} v_L
 run {steps}
 print "@@ $(f_av:%.6f)"
@@ -242,7 +244,7 @@ def all_properties(key):
 def run(keys=None, force=False):
     d = RESULTS / "properties"
     d.mkdir(parents=True, exist_ok=True)
-    keys = list(models()) if keys is None else keys
+    keys = [k for k, m in models().items() if m["kind"] != "machine_learned"] if keys is None else keys
     for k in keys:
         f = d / f"{k}.json"
         if f.exists() and not force:

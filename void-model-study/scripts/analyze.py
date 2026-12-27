@@ -182,6 +182,13 @@ def compute():
     S["correlations_with_zhou"] = correlations(P, M, [k for k in allpub if k in pub or k == "zhou2004"])
     for name, o in (("growth14", "growth14"), ("growth20", "growth20")):
         S[f"rho_{name}"] = {q: spearman([P[k][q] for k in pub], [M[k][o] for k in pub]) for q in PROPS}
+    # does the choice of 5 % strain matter?
+    f = RESULTS / "strain_series.json"
+    if f.exists():
+        R = json.loads(f.read_text(encoding="utf-8"))
+        v = {str(e): spearman([R[k]["tau"][i] / R[k]["shear"][i] for k in pub], [M[k]["growth_strain"] for k in pub])
+             for i, e in enumerate(R[pub[0]]["strain"])}
+        S["strain_choice"] = {"rho": v, "lowest": min(v.values()), "highest": max(v.values())}
     # effect of one property at a time, from the edited models (single runs, not means)
     S["effect"] = {}
     for fam, q in (("usf", "usf_uni5"), ("surf", "surf"), ("drive", "d5")):
@@ -193,15 +200,33 @@ def compute():
     rr = [r for r in main if r["model"] == "mishin1999" or r["model"].startswith(("usf_", "drive_"))]
     S["ratio_edited"] = {"rho": spearman([P[k]["ratio"] for k in dict.fromkeys(r["model"] for r in rr)],
                                          [M[k]["growth_strain"] for k in dict.fromkeys(r["model"] for r in rr)])}
-    # do these two effects explain the published models?
-    S["transfer"] = {}
-    for o in OUTCOMES:
-        b1, b2 = S["effect"]["usf_uni5"][o]["slope"], S["effect"]["surf"][o]["slope"]
-        base = M["mishin1999"][o]
-        pred = np.array([base + b1 * (P[k]["usf_uni5"] - P["mishin1999"]["usf_uni5"]) + b2 * (P[k]["surf"] - P["mishin1999"]["surf"]) for k in pub])
-        act = np.array([M[k][o] for k in pub])
-        S["transfer"][o] = dict(predicted=dict(zip(pub, pred.tolist())), actual=dict(zip(pub, act.tolist())),
-                                rho=spearman(pred, act), r2=float(1 - ((act - pred) ** 2).sum() / ((act - act.mean()) ** 2).sum()))
+    # the 10 K series: all published models keep the void there (one seed each)
+    cold = [r for r in runs if r["group"] == "cold"]
+    K = {r["model"]: r for r in cold}
+    if K:
+        kp = [k for k in models("published") if k in K]
+        S["cold"] = {"published": kp, "values": {k: {o: K[k][o] for o in [*OUTCOMES, "v0", "max_shear"]} for k in K},
+                     "correlations": correlations(P, K, kp), "effect": {}}
+        for fam, q in (("usf", "usf_uni5"), ("surf", "surf"), ("drive", "d5")):
+            ks = [k for k in K if k == "mishin1999" or k.startswith(fam + "_")]
+            if len(ks) >= 3:
+                S["cold"]["effect"][q] = {o: line([P[k][q] for k in ks], [K[k][o] for k in ks]) for o in OUTCOMES}
+        # one curve? A line in log(ratio) is fitted to the slip-barrier copies only
+        # and then used to predict every other model
+        ks = [k for k in K if k == "mishin1999" or k.startswith("usf_")]
+        if len(ks) >= 4:
+            L = line([np.log(P[k]["ratio"]) for k in ks], [K[k]["growth_strain"] for k in ks])
+            pred = {k: L["intercept"] + L["slope"] * float(np.log(P[k]["ratio"])) for k in K}
+            rms = lambda q: float(np.sqrt(np.mean([(pred[k] - K[k]["growth_strain"]) ** 2 for k in q])))
+            dr, others = [k for k in K if k.startswith("drive_")], [k for k in kp if k != "mishin1999"]
+            S["cold"]["curve"] = dict(fit=L, predicted=pred, rms_barrier=rms(ks), rms_drive=rms(dr) if dr else None,
+                                      rms_published=rms(others), sd_published=float(np.std([K[k]["growth_strain"] for k in others], ddof=1)),
+                                      rms_published_without_mendelev=rms([k for k in others if k != "mendelev2008"]))
+        both = [k for k in pub if k in K]
+        S["cold"]["rho_300K_10K"] = {o: spearman([M[k][o] for k in both], [K[k][o] for k in both]) for o in OUTCOMES}
+        write(RESULTS / "correlations_10K.csv", S["cold"]["correlations"])
+    small = {r["model"]: r for r in runs if r["group"] == "network"}
+    S["small_box"] = {k: {o: r[o] for o in OUTCOMES} for k, r in small.items()}
     # checks
     def pair(group, tag, o):
         out = {}
@@ -213,6 +238,8 @@ def compute():
     ks = [k for k in pub if k in S["checks"]["rate_1e10"]["growth_strain"]]
     if len(ks) > 3:
         S["checks"]["rho_rate"] = {o: spearman([M[k][o] for k in ks], [S["checks"]["rate_1e10"][o][k] for k in ks]) for o in OUTCOMES}
+        both = [k for k in pub if k in S["small_box"]]
+        S["checks"]["rho_small_box"] = {o: spearman([M[k][o] for k in both], [S["small_box"][k][o] for k in both]) for o in OUTCOMES}
     (RESULTS / "summary.json").write_text(json.dumps(S, indent=1), encoding="utf-8")
     return P, M, S, runs, curves
 
@@ -224,6 +251,8 @@ def main():
         print(f"{o:14s} models {s['lowest']:.2f} to {s['highest']:.2f}, spread between models {s['model_sd']:.3f}, between seeds {s['seed_sd']:.3f}")
     for c in S["correlations"]:
         print(f"{c['outcome']:14s} {c['property']:10s} rho {c['rho']:+.2f}  p {c['p_one']:.3f}  corrected {c['p_all']:.3f}  leave-one-out {c['loo_min']:+.2f} to {c['loo_max']:+.2f}")
+    for c in S.get("cold", {}).get("correlations", []):
+        print(f"10 K {c['outcome']:14s} {c['property']:10s} rho {c['rho']:+.2f}  p {c['p_one']:.3f}  corrected {c['p_all']:.3f}  leave-one-out {c['loo_min']:+.2f} to {c['loo_max']:+.2f}")
     import figures
     figures.make_all(P, M, S, runs, curves)
 
