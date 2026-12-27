@@ -147,13 +147,17 @@ def fig_fault(P):
 
 # ---- 5. the controlled test -------------------------------------------------
 def fig_edited(P, M, S, runs):
-    fig, axs = plt.subplots(1, 3, figsize=(12.6, 4.5), sharey=True, constrained_layout=True)
-    for ax, fam, q, t, xl in ((axs[0], "usf_", "usf_uni5", "a  Only the slip barrier edited", "slip barrier at 5 % strain (mJ/m²)"),
-                              (axs[1], "drive_", "d5", "b  Only the shear stress edited", "shear stress at 5 % strain, 0 K (GPa)"),
-                              (axs[2], "surf_", "surf", "c  Only the surface energy edited", "surface energy (mJ/m²)")):
+    fig, axs = plt.subplots(2, 2, figsize=(10.4, 8.2), sharey=True, constrained_layout=True)
+    axs = axs.ravel()
+    for ax, fam, q, t, xl in ((axs[0], "usf_", "usf_uni5", "a  Slip barrier edited", "slip barrier at 5 % strain (mJ/m²)"),
+                              (axs[1], "drive_", "d5", "b  Shear stress edited (tension follows)", "shear stress at 5 % strain, 0 K (GPa)"),
+                              (axs[2], "tension_", "s5", "c  Only the tension edited", "tension at 5 % strain, 0 K (GPa)"),
+                              (axs[3], "surf_", "surf", "d  Surface energy edited", "surface energy (mJ/m²)")):
         for groups, col, mk in ((("cold",), BLUE, "o"), (("models", "edited"), ORANGE, "D")):
             rr = [r for r in runs if r["group"] in groups and (r["model"] == "mishin1999" or r["model"].startswith(fam))]
             ks = sorted({r["model"] for r in rr}, key=lambda k: P[k][q])
+            if len(ks) < 2:
+                continue
             y = [np.mean([r["growth_strain"] for r in rr if r["model"] == k]) for k in ks]
             ax.plot([P[k][q] for k in ks], y, color=col, lw=1.6, zorder=1)
             ax.plot([P[k][q] for k in ks], y, mk, ms=8, color=col, mec="white", mew=.9, zorder=2)
@@ -162,6 +166,7 @@ def fig_edited(P, M, S, runs):
         ax.set(title=t, xlabel=xl)
         ax.margins(x=.09, y=.1)
     axs[0].set_ylabel("growth strain (%)")
+    axs[2].set_ylabel("growth strain (%)")
     h = [plt.Line2D([], [], marker="o", color=BLUE, ms=8), plt.Line2D([], [], marker="D", color=ORANGE, ms=8),
          plt.Line2D([], [], marker="o", ls="", ms=8, mfc="white", mec=INK, mew=2)]
     fig.legend(h, ["10 K (clean test)", "300 K (heat blurs the edits)", "Mishin 1999, unedited"], loc="outside lower center", ncol=3)
@@ -223,24 +228,33 @@ def fig_one_curve(P, S, runs):
     if "curve" not in S.get("cold", {}):
         return
     K = {r["model"]: r["growth_strain"] for r in runs if r["group"] == "cold"}
-    fig, ax = plt.subplots(figsize=(8.8, 6.4), constrained_layout=True)
-    L = S["cold"]["curve"]["fit"]
-    g = np.geomspace(.5, 3.1, 50)
-    ax.plot(g, L["intercept"] + L["slope"] * np.log(g), color=INK, lw=1.3, zorder=0)
-    fam = {"published": ([k for k in K if models()[k]["kind"] == "published"], BLUE, "o", 9),
-           "usf": ([k for k in K if k.startswith("usf_")], ORANGE, "D", 8), "drive": ([k for k in K if k.startswith("drive_")], AQUA, "s", 8.5)}
-    for ks, col, mk, m in fam.values():
-        ax.plot([P[k]["ratio"] for k in ks], [K[k] for k in ks], mk, ms=m, color=col, mec="white", mew=1)
-    ax.set_xscale("log")
-    ax.set_xticks([.5, .7, 1, 1.5, 2, 3], ["0.5", "0.7", "1", "1.5", "2", "3"])
-    ax.minorticks_off()
-    ax.set(xlim=(.47, 3.3), ylim=(5.3, 11.6), xlabel="slip resistance / shear stress at 5 % strain (from the perfect crystal, 0 K)", ylabel="growth strain at 10 K (%)")
-    names = [(P[k]["ratio"], K[k], label(k)) for k in fam["published"][0]]
-    names += [(P[k]["ratio"], K[k], "") for f in ("usf", "drive") for k in fam[f][0]]
-    g = np.geomspace(.5, 3.1, 400)
-    place_labels(ax, names, 9, (g, L["intercept"] + L["slope"] * np.log(g)))
+    fig, axs = plt.subplots(1, 2, figsize=(13.2, 6.2), sharey=True, constrained_layout=True)
+    fam = {"pub": ([k for k in K if models()[k]["kind"] == "published"], BLUE, "o", 8.5), "usf": ([k for k in K if k.startswith("usf_")], ORANGE, "D", 7.5),
+           "drive": ([k for k in K if k.startswith("drive_")], AQUA, "s", 8), "tension": ([k for k in K if k.startswith("tension_")], INK, "^", 9)}
+    for ax, q, c, lim, tick, t, xl in (
+            (axs[0], "ratio", "curve", (.45, 3.4), (.5, .7, 1, 1.5, 2, 3), "a  Ratio from the plan", "slip resistance / shear stress of the crystal"),
+            (axs[1], "ratio_edge", "curve_edge", (.115, 1.0), (.15, .2, .3, .4, .6, .8), "b  Ratio with the stress at the edge of the void", "slip resistance / shear stress at the edge of a round void")):
+        L = S["cold"][c]["fit"]
+        g = np.geomspace(*lim, 400)
+        ln = L["intercept"] + L["slope"] * np.log(g)
+        ax.plot(g, ln, color=INK, lw=1.3, zorder=0)
+        for ks, col, mk, m in fam.values():
+            ax.plot([P[k][q] for k in ks], [K[k] for k in ks], mk, ms=m, color=col, mec="white", mew=1)
+        ax.set_xscale("log")
+        ax.set_xticks(tick, [f"{v:g}" for v in tick])
+        ax.minorticks_off()
+        ax.set(xlim=lim, ylim=(4.9, 11.2), xlabel=xl, title=t)
+    axs[0].set_ylabel("growth strain at 10 K (%)")
+    fig.canvas.draw()
+    for ax, q, c in ((axs[0], "ratio", "curve"), (axs[1], "ratio_edge", "curve_edge")):
+        g = np.geomspace(*ax.get_xlim(), 500)
+        L = S["cold"][c]["fit"]
+        ln = L["intercept"] + L["slope"] * np.log(g)
+        ok = (ln > 4.9) & (ln < 11.2)
+        names = [(P[k][q], K[k], label(k)) for k in fam["pub"][0]] + [(P[k][q], K[k], "") for f in ("usf", "drive", "tension") for k in fam[f][0]]
+        place_labels(ax, names, 9, (g[ok], ln[ok]))
     h = [plt.Line2D([], [], marker=mk, ls="", ms=8, color=c) for _, c, mk, _ in fam.values()] + [plt.Line2D([], [], color=INK, lw=1.3)]
-    fig.legend(h, ["published models", "Mishin with edited slip barrier", "Mishin with edited shear stress", "line fitted to the slip-barrier copies only"], loc="outside lower center", ncol=2)
+    fig.legend(h, ["published models", "slip barrier edited", "shear stress edited", "only tension edited", "line through the slip-barrier copies"], loc="outside lower center", ncol=5)
     save(fig, "fig8_one_curve")
 
 

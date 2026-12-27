@@ -78,6 +78,15 @@ def outcomes(info, d):
     return o
 
 
+def edge_shear(along, across, nu=0.33):
+    """Highest shear stress at the side of a round hole in an elastic body that
+    carries the stress "along" the pull and "across" it (Goodier 1933, isotropic).
+    Not in the first plan: added after the tension copies (PLAN.md, change 6)."""
+    d = 2 * (7 - 5 * nu)
+    pull = (27 - 15 * nu) / d * along + (-(3 + 15 * nu) + (15 * nu - 3)) / d * across
+    return pull / 2
+
+
 def properties():
     P = {}
     for k in models():
@@ -85,6 +94,8 @@ def properties():
         if f.exists():
             p = json.loads(f.read_text(encoding="utf-8"))
             p["ratio"] = p["tau_uni5"] / p["d5"]
+            p["edge"] = edge_shear(p["s5"], p["s5"] - p["d5"])
+            p["ratio_edge"] = p["tau_uni5"] / p["edge"]
             P[k] = p
     return P
 
@@ -207,21 +218,26 @@ def compute():
         kp = [k for k in models("published") if k in K]
         S["cold"] = {"published": kp, "values": {k: {o: K[k][o] for o in [*OUTCOMES, "v0", "max_shear"]} for k in K},
                      "correlations": correlations(P, K, kp), "effect": {}}
-        for fam, q in (("usf", "usf_uni5"), ("surf", "surf"), ("drive", "d5")):
+        for fam, q in (("usf", "usf_uni5"), ("surf", "surf"), ("drive", "d5"), ("tension", "s5")):
             ks = [k for k in K if k == "mishin1999" or k.startswith(fam + "_")]
             if len(ks) >= 3:
                 S["cold"]["effect"][q] = {o: line([P[k][q] for k in ks], [K[k][o] for k in ks]) for o in OUTCOMES}
         # one curve? A line in log(ratio) is fitted to the slip-barrier copies only
         # and then used to predict every other model
         ks = [k for k in K if k == "mishin1999" or k.startswith("usf_")]
-        if len(ks) >= 4:
-            L = line([np.log(P[k]["ratio"]) for k in ks], [K[k]["growth_strain"] for k in ks])
-            pred = {k: L["intercept"] + L["slope"] * float(np.log(P[k]["ratio"])) for k in K}
-            rms = lambda q: float(np.sqrt(np.mean([(pred[k] - K[k]["growth_strain"]) ** 2 for k in q])))
-            dr, others = [k for k in K if k.startswith("drive_")], [k for k in kp if k != "mishin1999"]
-            S["cold"]["curve"] = dict(fit=L, predicted=pred, rms_barrier=rms(ks), rms_drive=rms(dr) if dr else None,
-                                      rms_published=rms(others), sd_published=float(np.std([K[k]["growth_strain"] for k in others], ddof=1)),
-                                      rms_published_without_mendelev=rms([k for k in others if k != "mendelev2008"]))
+        for name, q in (("curve", "ratio"), ("curve_edge", "ratio_edge")):
+            if len(ks) < 4:
+                break
+            L = line([np.log(P[k][q]) for k in ks], [K[k]["growth_strain"] for k in ks])
+            pred = {k: L["intercept"] + L["slope"] * float(np.log(P[k][q])) for k in K}
+            def rms(names):
+                return float(np.sqrt(np.mean([(pred[k] - K[k]["growth_strain"]) ** 2 for k in names]))) if names else None
+            others = [k for k in kp if k != "mishin1999"]
+            S["cold"][name] = dict(fit=L, predicted=pred, rms_barrier=rms(ks), rms_drive=rms([k for k in K if k.startswith("drive_")]),
+                                   rms_tension=rms([k for k in K if k.startswith("tension_")]), rms_published=rms(others),
+                                   rms_published_without_mendelev=rms([k for k in others if k != "mendelev2008"]),
+                                   sd_published=float(np.std([K[k]["growth_strain"] for k in others], ddof=1)),
+                                   rho=spearman([P[k][q] for k in kp], [K[k]["growth_strain"] for k in kp]))
         both = [k for k in pub if k in K]
         S["cold"]["rho_300K_10K"] = {o: spearman([M[k][o] for k in both], [K[k][o] for k in both]) for o in OUTCOMES}
         write(RESULTS / "correlations_10K.csv", S["cold"]["correlations"])
