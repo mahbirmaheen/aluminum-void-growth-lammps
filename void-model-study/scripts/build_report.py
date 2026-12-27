@@ -4,7 +4,7 @@ The numbers in the tables and most numbers in the text are read from results/.
 Needs python-docx. Run: python scripts/build_report.py
 """
 from report_helpers import *  # noqa: F401,F403
-from report_helpers import C, M, P, ROOT, S, V, bullets, code, doc, figure, lab, page_number, para, rho, table
+from report_helpers import C, M, P, RESULTS, ROOT, S, V, bullets, code, doc, figure, lab, page_number, para, rho, table
 
 ce = C["curve_edge"]
 rb, rr, rs = rho("usf_uni5"), rho("ratio"), rho("surf")
@@ -19,7 +19,7 @@ f2 = lambda x: f"{float(x):.2f}"
 # =============================================================================
 doc.add_heading("What decides when a void starts to grow in aluminum simulations?", 0)
 para("A comparison of 11 published interatomic models and 12 edited ones with molecular dynamics")
-para("Mahbir Ahmed Maheen, Department of Materials and Metallurgical Engineering, BUET\n27 December 2026. Working report, not peer reviewed.")
+para("Mahbir Ahmed Maheen, Department of Materials and Metallurgical Engineering, BUET\n27 December 2026. Working report, not peer reviewed. The simulations, the analysis and this draft were made with Claude, an AI model by Anthropic (section 11).")
 
 doc.add_heading("1. The short answer", 1)
 para("**A void starts to grow when atom planes at its edge begin to slip. What decides when is how strongly a model resists slip compared with the stress it builds up in the stretched crystal.** The slip barrier alone, which was the first guess, is not enough.")
@@ -34,7 +34,7 @@ para(f"**How sure is this?** The direct test is strong evidence for the Mishin m
 doc.add_heading("2. Why the question matters", 1)
 para("Metals that are pulled very fast, for example by an impact or a laser pulse, often break from the inside. Tiny voids open, grow and join. Computer simulations are used to study this, because it happens in picoseconds and over nanometers.")
 para("Every such simulation rests on an interatomic model (also called a potential): a formula that says how strongly atoms attract and repel each other. For aluminum there are more than a dozen. All of them give nearly the right atom spacing and stiffness, so it is easy to think that the choice does not matter. For voids it does, as section 5 shows. Knowing which property is behind the difference tells you what to check before you trust a model.")
-para("Earlier work points in this direction. Zhakhovskii and co-workers [1] found that two aluminum models give different spall strengths. Smith and Farkas [2] found that the yield stress of nanocrystals follows the unstable stacking fault energy of six models. Li and Mishin [3] showed that models which look good at rest drift away from quantum-mechanical values when the crystal is under tension, and a void sits in exactly that kind of tension. In the theory of Lubarda and co-workers [4], a void grows by sending out dislocations. In my search I did not find a study that tests which model property decides when this happens in aluminum. The search did not include Scopus or Web of Science.")
+para("Earlier work points in this direction. Zhakhovskii and co-workers [1] found that two aluminum models give different spall strengths. Smith and Farkas [2] found that the yield stress of nanocrystals follows the unstable stacking fault energy of six models. Li and Mishin [3] showed that models which look good at rest drift away from quantum-mechanical values when the crystal is under tension, and a void sits in exactly that kind of tension. In the theory of Lubarda and co-workers [4], a void grows by sending out dislocations. The search for this study found no paper that tests which model property decides when this happens in aluminum. It did not include Scopus or Web of Science.")
 
 doc.add_heading("3. Words used in this report", 1)
 table("Terms.", ["Term", "Meaning here"], [
@@ -67,18 +67,18 @@ table("Settings of the main runs.", ["Setting", "Value"], [
 para("This set-up differs from the original simulation in this repository, which pulls the crystal with two grips. Stretching the whole box evenly removes the grips, their shock waves and the free ends, so that only the model can cause a difference.")
 
 doc.add_heading("4.2 The models", 2)
-para("I used 11 published models of the embedded-atom type (EAM). They are all the pure-aluminum EAM models in the OpenKIM collection of January 2021 [6] that give the right lattice constant within 1 % and elastic constants within 35 % of the Mishin values, without duplicates, plus the aluminum parts of two alloy files. Table 3 lists the properties that turned out to matter. The calculator was checked first: for Mishin 1999 it gives the published lattice constant (4.05 Å), elastic constants (114, 62 and 32 GPa) and stacking fault energy (147 mJ/m²).")
+para("The study uses 11 published models of the embedded-atom type (EAM). They are all the pure-aluminum EAM models in the OpenKIM collection of January 2021 [6] that give the right lattice constant within 1 % and elastic constants within 35 % of the Mishin values, without duplicates, plus the aluminum parts of two alloy files. Table 3 lists the properties that turned out to matter. The calculator was checked first: for Mishin 1999 it gives the published lattice constant (4.05 Å), elastic constants (114, 62 and 32 GPa) and stacking fault energy (147 mJ/m²).")
 rows = []
 for k in sorted(pub, key=lambda k: P[k]["ratio"]):
     p = P[k]
     hot = M[k]["growth_strain"] if k in S["published"] else None
     rows.append([lab[k], f"{p['usf_uni5']:.0f}", f2(p["tau_uni5"]), f2(p["d5"]), f2(p["ratio"]), f"{p['surf']:.0f}", f1(V[k]), f1(hot) if hot else "void not stable"])
-table("The published models, sorted by the ratio. The first four properties are for a crystal stretched by 5 % at 0 K.",
+table("The published models, sorted by the ratio. All properties are at 0 K. All but the surface energy are for a crystal stretched by 5 %.",
       ["Model", "Slip barrier (mJ/m²)", "Slip resistance (GPa)", "Shear stress (GPa)", "Ratio", "Surface energy (mJ/m²)", "Growth strain, 10 K (%)", "Growth strain, 300 K (%)"],
       rows, [3.3, 1.8, 2.0, 1.8, 1.4, 1.9, 2.0, 2.2], 9)
 
 doc.add_heading("4.3 The edited models", 2)
-para("Published models differ in many properties at once, so a comparison alone cannot prove what causes what. I therefore made copies of the Mishin 1999 model and changed one property at a time. The idea of tuning one property of a model on purpose comes from work on cracks by Rajan, Warner and Curtin [7].")
+para("Published models differ in many properties at once, so a comparison alone cannot prove what causes what. Copies of the Mishin 1999 model were therefore made in which one property at a time was changed. The idea of tuning one property of a model on purpose comes from work on cracks by Rajan, Warner and Curtin [7].")
 bullets([
     "**Slip barrier (4 copies).** In a perfect aluminum crystal no two atoms are 3.05 to 3.85 Å apart. Atoms only get there while planes slide over each other. A small, smooth change of the pair energy in this gap changes the slip barrier and nothing else.",
     "**Shear stress (3 copies).** A small change between 2.87 and 3.33 Å changes how fast stress builds up in a stretched crystal. The slip barrier was then set back to its old value. The tension along the pull changes together with the shear stress in these copies.",
@@ -89,9 +89,9 @@ para("At 0 K the lattice constant and the elastic constants are the same in all 
 figure("fig2_slip_barrier", "The slip barrier. (a) Energy needed to slide one plane over the next in a crystal stretched by 5 %, for all published models. (b) The same for the edited copies. The copy with the lowest barrier (105) also has a dip in the middle, which makes it the least clean of the four.")
 
 doc.add_heading("4.4 How the answer was judged", 2)
-para("The plan was written and saved in the repository before the main runs (file PLAN.md). It fixed the main result (the growth strain) and a list of nine properties to try, so that I could not pick a lucky one afterwards. A permutation test corrects for having tried nine. Changes made later are listed in the same file with their time and reason. The most important are:")
+para("The plan was written and saved in the repository before the main runs (file PLAN.md). It fixed the main result (the growth strain) and a list of nine properties to try, so that no lucky one could be picked afterwards. A permutation test corrects for having tried nine. Changes made later are listed in the same file with their time and reason. The most important are:")
 bullets([
-    "**The 10 K runs were added.** The first test with the shear-stress copies at 300 K did not give what I had predicted. The heat motion of the atoms blurs these small edits, so the copies hardly differed in the hot crystal. At 10 K the edits act as designed. The new prediction was saved before these runs started.",
+    "**The 10 K runs were added.** The first test with the shear-stress copies at 300 K did not give what had been predicted. The heat motion of the atoms blurs these small edits, so the copies hardly differed in the hot crystal. At 10 K the edits act as designed. The new prediction was saved before these runs started.",
     "**The tension copies were added last,** because the shear-stress copies alone could not show which stress counts. Their prediction was also saved first.",
     "**Two models cannot hold the void at 300 K** (section 5.4), so the 300 K comparison uses nine models. At 10 K all eleven can be used.",
     "**Three random seeds instead of five,** because the seeds turned out to matter very little.",
@@ -105,20 +105,20 @@ figure("fig4_models_and_seeds", "(a) Growth strain and (b) highest stress at 300
 
 doc.add_heading("5.2 One property orders the models best", 2)
 para(f"Of the nine properties on the list, slip resistance divided by shear stress gives by far the best order. At 10 K its rank correlation with the growth strain is {rr['rho']:+.2f}. The chance that any of nine unrelated properties would do this well is about {100 * rr['p_all']:.0f} %. Leaving out one model at a time keeps the value between {f2(rr['loo_min'])} and {f2(rr['loo_max'])}. At 300 K the value is {hr['rho']:+.2f} (chance about {100 * hr['p_all']:.0f} %).")
-figure("fig6_nine_properties", "How well each of the nine properties orders the published models. Blue: 10 K. Orange: 300 K. The gray bars show how much the value moves when one model is left out.", 15)
+figure("fig5_nine_properties", "How well each of the nine properties orders the published models. Blue: 10 K. Orange: 300 K. The gray bars show how much the value moves when one model is left out.", 15)
 para(f"Surface energy comes second at 10 K ({rs['rho']:+.2f}), but with a minus sign: models with a higher surface energy grow their voids earlier. The edited copies show that surface energy itself has a small effect in the other direction (section 5.3). So this correlation is most likely a side effect of other differences between the models. This is why the edited copies were needed.")
-figure("fig7_published_models", "The 11 published models at 10 K. (a) Against the slip barrier alone. Liu 2004 has one of the highest barriers and still grows early, because it also builds up the most shear stress. (b) Against the ratio.")
+figure("fig6_published_models", "The 11 published models at 10 K. (a) Against the slip barrier alone. Liu 2004 has one of the highest barriers and still grows early, because it also builds up the most shear stress. (b) Against the ratio.")
 
 doc.add_heading("5.3 The direct test", 2)
-para("At 10 K the edited copies give a clear picture (Figure 8):")
+para("At 10 K the edited copies give a clear picture (Figure 7):")
 bullets([
     "**Slip barrier.** The higher it is, the longer the void waits.",
     "**Shear stress, with the tension following it.** The more stress at the same barrier, the sooner the void grows. If the barrier alone counted, all points in panel b would lie at the same height.",
     f"**Tension only.** With 1 GPa less tension at 5 % strain growth starts at {f1(V['tension_43'])} %, with 1 GPa more at {f1(V['tension_63'])} %. The unedited model gives {f1(V['mishin1999'])} %. So tension counts as well, and shear stress alone is not the whole story.",
     "**Surface energy.** Only a small effect.",
 ])
-figure("fig5_edited_models", "Copies of the Mishin 1999 model with one property changed. Blue: 10 K, one run each. Orange: 300 K, mean of three seeds. At 300 K heat blurs the edits: the effect of the slip barrier gets smaller, and the effect of the stress almost disappears.", 14.5)
-para("Why would both stresses count? Slip starts at the edge of the void, not far away from it. In an elastic body with a round hole, the shear stress at the side of the hole contains both the shear and the tension of the crystal around it [10]. Figure 9 therefore shows two ratios. The first is the one from the plan. The second uses the stress at the edge of the hole. It contains no fitted number, but I chose it after seeing the results, so it is an explanation to test and not a confirmed one.")
+figure("fig7_edited_models", "Copies of the Mishin 1999 model with one property changed. Blue: 10 K, one run each. Orange: 300 K, mean of three seeds. At 300 K heat blurs the edits: the effect of the slip barrier gets smaller, and the effect of the stress almost disappears.", 14.5)
+para("Why would both stresses count? Slip starts at the edge of the void, not far away from it. In an elastic body with a round hole, the shear stress at the side of the hole contains both the shear and the tension of the crystal around it [10]. Figure 8 therefore shows two ratios. The first is the one from the plan. The second uses the stress at the edge of the hole. It contains no fitted number, but it was chosen after seeing the results, so it is an explanation to test and not a confirmed one.")
 figure("fig8_one_curve", "Growth strain at 10 K against two versions of the ratio. The line is fitted only to the copies with an edited slip barrier. (a) With the planned ratio the shear-stress copies lie on the line, but the two tension copies do not. (b) With the stress at the edge of the void all edited copies lie near one line.", 16.4)
 para(f"In panel b the copies with an edited stress were not used for the line. The shear-stress copies still lie within about {f1(ce['rms_drive'])} % strain of it, and the tension copies too ({f1(ce['rms_tension'])} %). The published models scatter more, by {f1(ce['rms_published'])} % strain, against {f1(cv['rms_published'])} % in panel a. Their order is a little worse, though (rank correlation {f2(ce['rho'])} against {f2(cv['rho'])}). With 11 models this does not decide between the two versions. In both, the scatter is too large to predict the growth strain of a new model.")
 
@@ -126,7 +126,7 @@ doc.add_heading("5.4 Two models close the void by themselves", 2)
 para(f"At 300 K, and before any pull, the void disappears completely in the Angelo 1995 model and loses about {100 * (1 - S['void_kept']['zhou2004']):.0f} % of its volume in the Zhou 2004 model. At 10 K both keep it. Both have a very low slip barrier. The surface of a void this small pulls inward with a pressure of roughly 1 GPa, and in these two models that seems to be enough to make the warm crystal slip and close the hole. They should not be used for small voids at room temperature without a check.")
 
 doc.add_heading("5.5 Checks", 2)
-r10 = ch["rho_rate"]["growth_strain"]
+r10 = ch.get("rho_rate", {}).get("growth_strain", float("nan"))
 slow, big = ch["rate_1e9"]["growth_strain"], ch["box_n40"]["growth_strain"]
 main = {k: float(M[k]["growth_strain"]) for k in ("mishin1999", "mendelev2008")}
 items = [f"**Pulling twice as fast** keeps nearly the same order of the models (rank correlation {r10:+.2f} with the main runs)."]
@@ -137,7 +137,8 @@ if len(big) == 2:
 items.append(f"**The strain at which the properties are calculated** (5 % in the plan) is not critical. Any choice from 2 to 8 % keeps the ratio's correlation at 300 K at {S['strain_choice']['lowest']:.2f} or higher.")
 items.append(f"**Another limit for growth** (1.4 or 2 times the starting volume instead of 1.5) gives {S['rho_growth14']['ratio']:+.2f} and {S['rho_growth20']['ratio']:+.2f} at 300 K.")
 bullets(items)
-figure("fig9_checks", "Growth strain at 300 K in the main runs and in the checks.", 14)
+if (RESULTS / "figures" / "fig9_checks.png").exists():
+    figure("fig9_checks", "Growth strain at 300 K in the main runs and in the checks.", 14)
 
 doc.add_heading("5.6 A neural-network model and quantum-mechanical values", 2)
 r = P["nitol_rann"]
@@ -149,7 +150,7 @@ para(t)
 para("Table 4 compares slip barriers with the quantum-mechanical (DFT) values of Li and Mishin [3], who pulled the crystal straight across the slip plane. None of the models matches both columns well. The closest is Liu 2004.")
 rows = [["DFT, Li and Mishin 2026", "161", "107"]]
 order = sorted([k for k in pub + ["nitol_rann"] if P[k].get("usf_n5") is not None], key=lambda k: abs(P[k]["usf_0"] - 161.1) + abs(P[k]["usf_n5"] - 106.8))
-rows += [[lab[k], f"{P[k]['usf_0']:.0f}", f"{P[k]['usf_n5']:.0f}"] for k in order]
+rows += [[lab[k], f"{P[k]['usf_0']:.0f}", f"{P[k]['usf_n5']:.0f}" if P[k]['usf_n5'] > 1 else "none left"] for k in order]
 table("Slip barrier (mJ/m²) without load and with 5 GPa of tension across the slip plane, closest models first.", ["Model", "No load", "5 GPa tension"], rows, [6.2, 3.2, 3.6])
 
 doc.add_heading("6. What it means", 1)
@@ -168,12 +169,12 @@ bullets([
     "**The strain rate is extreme,** as in all simulations of this kind: many orders of magnitude faster than a laboratory tensile test and still faster than most impacts.",
     "**One void size, one crystal direction, no grain boundaries or impurities.** Other shapes may behave differently.",
     "**The neural network was run once,** in a small box.",
-    "**One paper is unread.** Krasnikov and Mayer (2015) [9] list three aluminum models for nanovoids. The full text was not open to me, so I do not know whether they compare them. Check this before calling any part of this study new.",
+    "**One paper is unread.** Krasnikov and Mayer (2015) [9] list three aluminum models for nanovoids. The full text could not be opened for this study, so it is not known whether they compare them. Check this before calling any part of this study new.",
 ])
 
 doc.add_heading("8. What could come next", 1)
 bullets([
-    "Calculate the shear stress of stretched aluminum with DFT. With it, real aluminum could be placed in Figure 9.",
+    "Calculate the shear stress of stretched aluminum with DFT. With it, real aluminum could be placed in Figure 8.",
     "Edit a second model in the same way, for example Mendelev 2008, to see if the rule holds there and why it lies so far off the line.",
     "Test the version with the stress at the edge of the void on new cases, for example another void shape or equal tension in all directions.",
 ])
@@ -216,7 +217,7 @@ table("Folder void-model-study in the repository.", ["Path", "What it holds"], [
 
 doc.add_heading("11. Who did what", 1)
 para("The simulations were run on a cloud computer with four processor cores, not on Mahbir’s PC. Claude, an AI model by Anthropic, planned the study, wrote the code, ran the simulations, analyzed the results and drafted this report, at Mahbir’s request. The study grew out of Mahbir’s own simulation of a void in aluminum, which is in the same repository.")
-para("**Mahbir’s own part:** [to be filled in by Mahbir, for example: read and checked the code, repeated these runs on my own PC, checked the literature in Scopus, changed or added ...]")
+para("**Mahbir’s own part:** [to be filled in by Mahbir, for example: read and checked the code, repeated these runs on Mahbir’s own PC, checked the literature in Scopus, changed or added ...]")
 
 doc.add_heading("References", 1)
 refs = [
@@ -256,6 +257,6 @@ out.mkdir(exist_ok=True)
 page_number()
 doc.core_properties.title = "What decides when a void starts to grow in aluminum simulations?"
 doc.core_properties.author = "Mahbir Ahmed Maheen"
-doc.core_properties.comments = ""
+doc.core_properties.comments = "Simulations, analysis and draft made with Claude (Anthropic)"
 doc.save(out / "Aluminum_void_study.docx")
 print("saved", out / "Aluminum_void_study.docx")

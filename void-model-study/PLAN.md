@@ -1,5 +1,7 @@
 # Plan, written before the main runs
 
+*Written by Claude (Anthropic), which planned and ran this study at Mahbir's request. "I" below is Claude.*
+
 Fixed on 26 December 2026 after three short pilot runs (Mishin, Mendelev and Zhou models, one seed each, twice the main strain rate, a guessed lattice constant for two of them). The pilots were used to choose the box, the strain range and the way of measuring growth. They are not part of the results.
 
 ## Question

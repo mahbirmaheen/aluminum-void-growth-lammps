@@ -1,0 +1,81 @@
+# What decides when a void starts to grow in aluminum simulations?
+
+11 published aluminum models and 12 edited ones, the same void in each, pulled with LAMMPS until it grows.
+
+**The answer.** A void starts to grow when atom planes at its edge begin to slip. What decides when is how strongly a model resists slip compared with the stress it builds up in the stretched crystal. The slip barrier (unstable stacking fault energy) alone is not enough, and surface energy matters little.
+
+![Growth strain against two versions of the ratio](results/figures/fig8_one_curve.png)
+
+*Growth strain at 10 K. The line is fitted only to the orange points. (a) The ratio fixed in the plan. (b) The same with the stress at the edge of the void, chosen after seeing the results.*
+
+@@RESULTS@@
+
+**How far to trust it.** The direct test was made with one parent model (Mishin 1999). For the published models the ratio gives the order, not the exact strain. Eleven models can show a trend, not a law. All limits are in the report.
+
+The full explanation is in the Word report: [`report/Aluminum_void_study.docx`](report/Aluminum_void_study.docx). The plan, with every later change and its reason, is in [`PLAN.md`](PLAN.md).
+
+## Who did what
+
+The simulations were run on a cloud computer with four processor cores, not on Mahbir's PC. Claude, an AI model by Anthropic, planned the study, wrote the code, ran the simulations, analyzed the results and drafted the report, at Mahbir's request.
+
+**Mahbir's own part:** *[to be filled in by Mahbir]*
+
+## Run it on Windows with VS Code
+
+Not tried on a real Windows PC yet. A Windows build of LAMMPS (7 Feb 2024) under Wine gave the same numbers as the Linux build, and the short test passed with it.
+
+1. Install [Python](https://www.python.org/downloads/) 3.10 or newer (tick "Add python.exe to PATH"), [Git](https://git-scm.com/download/win), [VS Code](https://code.visualstudio.com/) with its Python extension, and [LAMMPS](https://docs.lammps.org/Install_windows.html) with the MANYBODY package.
+2. In a VS Code terminal:
+   ```
+   git clone https://github.com/mahbirmaheen/lammps-aluminum-void-fracture.git
+   cd lammps-aluminum-void-fracture
+   git checkout study/void-models
+   ```
+3. Choose **File > Open Folder** and open the folder `void-model-study`. In a new terminal:
+   ```
+   python -m venv .venv
+   .venv\Scripts\python -m pip install -r requirements.txt
+   .venv\Scripts\python run_study.py check
+   ```
+4. If LAMMPS was not found, make a file `settings.local.json` in this folder with the path of your `lmp.exe`. Use forward slashes. This path is only an example:
+   ```json
+   { "lammps": "C:/Program Files/LAMMPS 64-bit/bin/lmp.exe", "runs_at_once": 4 }
+   ```
+5. Run the short test (about a minute). It ends with `TEST PASSED`:
+   ```
+   .venv\Scripts\python run_study.py test
+   ```
+
+On Linux and Mac use `.venv/bin/python` instead.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `python run_study.py list` | shows all runs and which are finished |
+| `python run_study.py analyze` | rebuilds tables and figures from the saved results |
+| `python run_study.py void` | runs whatever is missing |
+| `python run_study.py properties` | calculates properties of models that have none yet |
+| `python scripts/build_report.py` | writes the Word report again |
+
+All results are already here, so `void` has nothing to do at first. To repeat a run, delete its file in `results/void` and start `void` again. One main run takes 15 to 20 minutes on one core. `Ctrl+C` stops everything; an empty file called `STOP` lets the current runs finish first. In VS Code the same steps are under **Terminal > Run Task**.
+
+If you want each run to use more than one core, set `threads_per_run` in `settings.json` (needs the OPENMP package). Many runs side by side with one core each is faster.
+
+## Folders
+
+```
+run_study.py        starts everything
+PLAN.md             the plan and every later change
+settings.json       LAMMPS path, runs at once, threads
+inputs/void.in      the LAMMPS input, with comments
+models.json         the models
+potentials/         model files, sources and licences; edited copies in variants/
+scripts/            properties, edited models, measurement, statistics, figures, report
+results/void/       one small table per run
+results/slices/     atom positions of a thin slice, for the pictures
+results/figures/    all figures
+report/             the Word report
+```
+
+The model files are not mine and have their own licences: see [`potentials/README.md`](potentials/README.md).

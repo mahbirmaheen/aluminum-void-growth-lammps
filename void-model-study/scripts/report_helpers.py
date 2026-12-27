@@ -120,6 +120,8 @@ def table(text, head, rows, widths, size=9.5):
         r.font.size = Pt(9.5)
     t = doc.add_table(rows=1 + len(rows), cols=len(head))
     t.style, t.alignment, t.autofit = "Table Grid", WD_TABLE_ALIGNMENT.CENTER, False
+    for j, w in enumerate(widths):
+        t.columns[j].width = Cm(w)
     for i, row in enumerate([head] + rows):
         tr = t.rows[i]._tr.get_or_add_trPr()
         e = OxmlElement("w:cantSplit"); tr.append(e)
@@ -133,7 +135,7 @@ def table(text, head, rows, widths, size=9.5):
             q.paragraph_format.space_before = Pt(1)
             q.paragraph_format.line_spacing = 1.0
             q.paragraph_format.keep_with_next = i < len(rows)
-            q.alignment = WD_ALIGN_PARAGRAPH.LEFT if j == 0 else WD_ALIGN_PARAGRAPH.CENTER
+            q.alignment = WD_ALIGN_PARAGRAPH.LEFT if j == 0 or len(head) == 2 else WD_ALIGN_PARAGRAPH.CENTER
             r = q.add_run(str(v))
             r.font.size, r.bold = Pt(size), i == 0
             if i == 0:

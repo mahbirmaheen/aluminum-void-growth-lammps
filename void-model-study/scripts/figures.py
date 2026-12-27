@@ -58,7 +58,7 @@ def place_labels(ax, pts, size=9.5, line=None):
             print("no free place for the label", name)
 
 
-# ---- 1. what the simulation shows -------------------------------------------
+# ---- what the simulation shows -------------------------------------------
 def fig_slices(M):
     f = RESULTS / "slices" / "models_mishin1999_s1.npz"
     if not f.exists():
@@ -83,7 +83,7 @@ def fig_slices(M):
     save(fig, "fig1_void_growth")
 
 
-# ---- 2. curves of all published models --------------------------------------
+# ---- curves of all published models --------------------------------------
 def fig_curves(S, curves):
     pub = S["published"]
     e = np.arange(0.0005, 0.1096, 0.0005)
@@ -105,7 +105,7 @@ def fig_curves(S, curves):
     save(fig, "fig3_curves")
 
 
-# ---- 3. models against seeds ------------------------------------------------
+# ---- models against seeds ------------------------------------------------
 def fig_spread(M, S, runs):
     pub = sorted(S["published"], key=lambda k: M[k]["growth_strain"])
     fig, axs = plt.subplots(1, 2, figsize=(10.4, 4.6), sharey=True, constrained_layout=True)
@@ -124,7 +124,7 @@ def fig_spread(M, S, runs):
     save(fig, "fig4_models_and_seeds")
 
 
-# ---- 4. fault curves --------------------------------------------------------
+# ---- fault curves --------------------------------------------------------
 def fig_fault(P):
     x = np.linspace(0, 1, 21)
     fig, axs = plt.subplots(1, 2, figsize=(10.4, 4.3), sharey=True, constrained_layout=True)
@@ -145,7 +145,7 @@ def fig_fault(P):
     save(fig, "fig2_slip_barrier")
 
 
-# ---- 5. the controlled test -------------------------------------------------
+# ---- the controlled test -------------------------------------------------
 def fig_edited(P, M, S, runs):
     fig, axs = plt.subplots(2, 2, figsize=(10.4, 8.2), sharey=True, constrained_layout=True)
     axs = axs.ravel()
@@ -170,10 +170,10 @@ def fig_edited(P, M, S, runs):
     h = [plt.Line2D([], [], marker="o", color=BLUE, ms=8), plt.Line2D([], [], marker="D", color=ORANGE, ms=8),
          plt.Line2D([], [], marker="o", ls="", ms=8, mfc="white", mec=INK, mew=2)]
     fig.legend(h, ["10 K (clean test)", "300 K (heat blurs the edits)", "Mishin 1999, unedited"], loc="outside lower center", ncol=3)
-    save(fig, "fig5_edited_models")
+    save(fig, "fig7_edited_models")
 
 
-# ---- 6. published models: barrier alone, and barrier against load -----------
+# ---- published models: barrier alone, and barrier against load -----------
 def fig_published(P, M, S, runs):
     K = {r["model"]: r for r in runs if r["group"] == "cold"}
     pub = [k for k in models("published") if k in K]
@@ -199,10 +199,10 @@ def fig_published(P, M, S, runs):
     fig.canvas.draw()
     for ax, q in zip(axs, ("usf_uni5", "ratio")):
         place_labels(ax, [(P[k][q], K[k]["growth_strain"], label(k)) for k in pub], 9)
-    save(fig, "fig7_published_models")
+    save(fig, "fig6_published_models")
 
 
-# ---- 7. nine properties -----------------------------------------------------
+# ---- nine properties -----------------------------------------------------
 def fig_nine(S):
     from analyze import PROPS
     cold = {c["property"]: c for c in S.get("cold", {}).get("correlations", []) if c["outcome"] == "growth_strain"}
@@ -220,10 +220,10 @@ def fig_nine(S):
     ax.set(xlim=(-1, 1), ylim=(-.6, len(order) - .4), xlabel="rank correlation with the growth strain")
     h = [plt.Line2D([], [], marker="o", ls="", ms=8, color=BLUE), plt.Line2D([], [], marker="D", ls="", ms=8, color=ORANGE), plt.Line2D([], [], color=GRAY, lw=5)]
     fig.legend(h, [f"10 K, {len(S.get('cold', {}).get('published', []))} models", f"300 K, {len(S['published'])} models", "range when one model is left out"], loc="outside lower center", ncol=3)
-    save(fig, "fig6_nine_properties")
+    save(fig, "fig5_nine_properties")
 
 
-# ---- 8. one curve for edited and published models ---------------------------
+# ---- one curve for edited and published models ---------------------------
 def fig_one_curve(P, S, runs):
     if "curve" not in S.get("cold", {}):
         return
@@ -258,7 +258,7 @@ def fig_one_curve(P, S, runs):
     save(fig, "fig8_one_curve")
 
 
-# ---- 9. checks --------------------------------------------------------------
+# ---- checks --------------------------------------------------------------
 def fig_checks(M, S):
     c = S["checks"]["rate_1e10"]["growth_strain"]
     if len(c) < 3:
