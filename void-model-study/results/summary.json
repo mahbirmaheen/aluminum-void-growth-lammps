@@ -35,7 +35,7 @@
   "drive_31",
   "drive_20"
  ],
- "n_runs": 109,
+ "n_runs": 113,
  "void_kept": {
   "mishin1999": 1.0,
   "zope2003": 1.0244650800212187,
@@ -1454,14 +1454,32 @@
    }
   },
   "rate_1e9": {
-   "growth_strain": {},
-   "yield_strain": {},
-   "peak_stress": {}
+   "growth_strain": {
+    "mendelev2008": 6.997601279317698,
+    "mishin1999": 6.9004306142346445
+   },
+   "yield_strain": {
+    "mendelev2008": 6.4528540886393735,
+    "mishin1999": 6.346715474747687
+   },
+   "peak_stress": {
+    "mendelev2008": 4.736190909090909,
+    "mishin1999": 5.721463636363636
+   }
   },
   "box_n40": {
-   "growth_strain": {},
-   "yield_strain": {},
-   "peak_stress": {}
+   "growth_strain": {
+    "mendelev2008": 7.338178294573644,
+    "mishin1999": 7.446767136606708
+   },
+   "yield_strain": {
+    "mendelev2008": 8.723788559814203,
+    "mishin1999": 7.743453834374361
+   },
+   "peak_stress": {
+    "mendelev2008": 5.90330909090909,
+    "mishin1999": 6.708372727272727
+   }
   },
   "rho_rate": {
    "growth_strain": 1.0,

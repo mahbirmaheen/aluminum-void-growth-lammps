@@ -35,7 +35,7 @@ bullets([
     f"**A direct test agrees.** One model was edited so that one property changed at a time. At 10 K a higher slip barrier delayed growth (from {f1(V['usf_105'])} to {f1(V['usf_195'])} % strain). More stress at the same barrier brought it forward (from {f1(V['drive_16'])} to {f1(V['drive_31'])} %). Both the shear stress and the tension count.",
     f"**Surface energy matters little.** Almost doubling it moved the start of growth by only {f1(V['surf_1350'] - V['surf_0700'])} % strain at 10 K.",
 ])
-para(f"**How sure is this?** The direct test is strong evidence for the Mishin model it was made with. For the published models the ratio gives the order, not the exact value: growth strains predicted from it are off by about {f1(cv['rms_published'])} % strain, as much as the models differ from each other. Eleven models can show a trend, not a law.")
+para(f"**How sure is this?** The direct test is strong evidence for the Mishin model it was made with. For the published models the ratio gives the order, not the exact value: growth strains predicted from it are off by about {f1(cv['rms_published'])} % strain, as much as the models differ from each other. Eleven models can show a trend, not a law. The exact strains also depend on how fast the crystal is pulled and on the size of the box, and models that lie close together can change places (section 5.5).")
 
 doc.add_heading("2. Why the question matters", 1)
 para("Metals that are pulled very fast, for example by an impact or a laser pulse, often break from the inside. Tiny voids open, grow and join. Computer simulations are used to study this, because it happens in picoseconds and over nanometers.")
@@ -137,9 +137,9 @@ slow, big = ch["rate_1e9"]["growth_strain"], ch["box_n40"]["growth_strain"]
 main = {k: float(M[k]["growth_strain"]) for k in ("mishin1999", "mendelev2008")}
 items = [f"**Pulling twice as fast** makes the void grow a little later in all nine models but keeps their order (rank correlation {r10:+.2f} with the main runs)."]
 if len(slow) == 2:
-    items.append(f"**Pulling five times slower** gives {f1(slow['mishin1999'])} % for Mishin (main runs {f1(main['mishin1999'])}) and {f1(slow['mendelev2008'])} % for Mendelev (main runs {f1(main['mendelev2008'])}).")
+    items.append(f"**Pulling five times slower** gives {f1(slow['mishin1999'])} % for Mishin (main runs {f1(main['mishin1999'])}) and {f1(slow['mendelev2008'])} % for Mendelev (main runs {f1(main['mendelev2008'])}). The order of the two stays, but the shift is larger than the usual gap between models, and the gap between these two shrinks from {f2(main['mendelev2008'] - main['mishin1999'])} to {f2(slow['mendelev2008'] - slow['mishin1999'])} %. So the growth strains hold only for the rate used here, and the full order was not tested at slower rates.")
 if len(big) == 2:
-    items.append(f"**A box with four times more atoms** gives {f1(big['mishin1999'])} % for Mishin and {f1(big['mendelev2008'])} % for Mendelev. The void is then a smaller part of the box.")
+    items.append(f"**A box with four times more atoms** gives {f1(big['mishin1999'])} % for Mishin and {f1(big['mendelev2008'])} % for Mendelev, one run each. The void is then a smaller part of the box. The two models change places, by {f2(big['mishin1999'] - big['mendelev2008'])} % strain. So models that lie close together cannot be ranked for sure.")
 items.append(f"**A void half as wide in a small box** (10 unit cells, twice the strain rate) starts to grow later, at {f1(min(small))} to {f1(max(small))} %, and changes part of the order (rank correlation {ch['rho_small_box']['growth_strain']:+.2f} with the main runs). The order found here should not be carried over to much smaller voids.")
 items.append(f"**The strain at which the properties are calculated** (5 % in the plan) is not critical. Any choice from 2 to 8 % keeps the ratio's correlation at 300 K at {S['strain_choice']['lowest']:.2f} or higher.")
 items.append(f"**Another limit for growth** (1.4 or 2 times the starting volume instead of 1.5) gives {S['rho_growth14']['ratio']:+.2f} and {S['rho_growth20']['ratio']:+.2f} at 300 K.")
@@ -173,7 +173,7 @@ bullets([
     f"**Five of the models have almost the same planned ratio** (0.88 to 0.91), yet their growth strains at 10 K differ by {f1(max(V[k] for k in ('mishin1999', 'zope2003', 'sturgeon2000', 'winey2009', 'zhakhovsky2009')) - min(V[k] for k in ('mishin1999', 'zope2003', 'sturgeon2000', 'winey2009', 'zhakhovsky2009')))} % strain. The ratio does not explain their order.",
     "**The direct test was made with one parent model** (Mishin 1999), and the 10 K runs have one seed each.",
     "**The edits are clean at 0 K only.** At 300 K the copies also differ a little in other ways.",
-    "**The strain rate is extreme,** as in all simulations of this kind: many orders of magnitude faster than a laboratory tensile test and still faster than most impacts.",
+    "**The strain rate is extreme,** as in all simulations of this kind: many orders of magnitude faster than a laboratory tensile test and still faster than most impacts. Slower pulling makes the void grow earlier (section 5.5), so the growth strains are not values for real aluminum.",
     "**One void size, one crystal direction, no grain boundaries or impurities.** Other shapes may behave differently.",
     "**The neural network was run once,** in a small box.",
     "**One paper is unread.** Krasnikov and Mayer (2015) [9] list three aluminum models for nanovoids. The full text could not be opened for this study, so it is not known whether they compare them. Check this before calling any part of this study new.",

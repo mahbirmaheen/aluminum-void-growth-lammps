@@ -19,7 +19,7 @@
 
 *Growth strain: the strain at which the void has 1.5 times its starting volume.*
 
-**How far to trust it.** The direct test was made with one parent model (Mishin 1999). For the published models the ratio gives the order, not the exact strain. Eleven models can show a trend, not a law. All limits are in the report.
+**How far to trust it.** The direct test was made with one parent model (Mishin 1999). For the published models the ratio gives the order, not the exact strain. Eleven models can show a trend, not a law. Pulling five times slower brings growth forward by almost 1 % strain, and in a larger box the two models tested change places, so models that lie close together cannot be ranked for sure. All limits are in the report.
 
 The full explanation is in the Word report: [`report/Aluminum_void_study.docx`](report/Aluminum_void_study.docx). The plan, with every later change and its reason, is in [`PLAN.md`](PLAN.md).
 
