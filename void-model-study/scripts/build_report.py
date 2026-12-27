@@ -3,6 +3,9 @@
 The numbers in the tables and most numbers in the text are read from results/.
 Needs python-docx. Run: python scripts/build_report.py
 """
+import json
+
+from analyze import edge_shear
 from report_helpers import *  # noqa: F401,F403
 from report_helpers import C, M, P, RESULTS, ROOT, S, V, bullets, code, doc, figure, lab, page_number, para, rho, table
 
@@ -15,6 +18,9 @@ net = S["small_box"].get("nitol_rann")
 pub = C["published"]
 f1 = lambda x: f"{float(x):.1f}"
 f2 = lambda x: f"{float(x):.2f}"
+edge = lambda p: p["tau_uni5"] / edge_shear(p["s5"], p["s5"] - p["d5"])
+small = [v["growth_strain"] for k, v in S["small_box"].items() if k != "nitol_rann" and v["growth_strain"] == v["growth_strain"]]
+hours = sum(json.loads(f.open(encoding="utf-8").readline()[2:]).get("minutes", 0) for f in (RESULTS / "void").glob("*.csv")) / 60
 
 # =============================================================================
 doc.add_heading("What decides when a void starts to grow in aluminum simulations?", 0)
@@ -80,7 +86,7 @@ table("The published models, sorted by the ratio. All properties are at 0 K. All
 doc.add_heading("4.3 The edited models", 2)
 para("Published models differ in many properties at once, so a comparison alone cannot prove what causes what. Copies of the Mishin 1999 model were therefore made in which one property at a time was changed. The idea of tuning one property of a model on purpose comes from work on cracks by Rajan, Warner and Curtin [7].")
 bullets([
-    "**Slip barrier (4 copies).** In a perfect aluminum crystal no two atoms are 3.05 to 3.85 Å apart. Atoms only get there while planes slide over each other. A small, smooth change of the pair energy in this gap changes the slip barrier and nothing else.",
+    "**Slip barrier (4 copies).** In a perfect aluminum crystal no two atoms are 3.05 to 3.85 Å apart. Atoms only get there while planes slide over each other. A small, smooth change of the pair energy in this gap changes the slip barrier and, at 0 K, almost nothing else.",
     "**Shear stress (3 copies).** A small change between 2.87 and 3.33 Å changes how fast stress builds up in a stretched crystal. The slip barrier was then set back to its old value. The tension along the pull changes together with the shear stress in these copies.",
     "**Tension only (2 copies).** A change of the embedding energy at the electron densities of a stretched crystal. Slip barrier, slip resistance and shear stress stay the same.",
     "**Surface energy (3 copies).** A change of the embedding energy at the low electron densities that exist only at surfaces.",
@@ -129,11 +135,12 @@ doc.add_heading("5.5 Checks", 2)
 r10 = ch.get("rho_rate", {}).get("growth_strain", float("nan"))
 slow, big = ch["rate_1e9"]["growth_strain"], ch["box_n40"]["growth_strain"]
 main = {k: float(M[k]["growth_strain"]) for k in ("mishin1999", "mendelev2008")}
-items = [f"**Pulling twice as fast** keeps nearly the same order of the models (rank correlation {r10:+.2f} with the main runs)."]
+items = [f"**Pulling twice as fast** makes the void grow a little later in all nine models but keeps their order (rank correlation {r10:+.2f} with the main runs)."]
 if len(slow) == 2:
     items.append(f"**Pulling five times slower** gives {f1(slow['mishin1999'])} % for Mishin (main runs {f1(main['mishin1999'])}) and {f1(slow['mendelev2008'])} % for Mendelev (main runs {f1(main['mendelev2008'])}).")
 if len(big) == 2:
     items.append(f"**A box with four times more atoms** gives {f1(big['mishin1999'])} % for Mishin and {f1(big['mendelev2008'])} % for Mendelev. The void is then a smaller part of the box.")
+items.append(f"**A void half as wide in a small box** (10 unit cells, twice the strain rate) starts to grow later, at {f1(min(small))} to {f1(max(small))} %, and changes part of the order (rank correlation {ch['rho_small_box']['growth_strain']:+.2f} with the main runs). The order found here should not be carried over to much smaller voids.")
 items.append(f"**The strain at which the properties are calculated** (5 % in the plan) is not critical. Any choice from 2 to 8 % keeps the ratio's correlation at 300 K at {S['strain_choice']['lowest']:.2f} or higher.")
 items.append(f"**Another limit for growth** (1.4 or 2 times the starting volume instead of 1.5) gives {S['rho_growth14']['ratio']:+.2f} and {S['rho_growth20']['ratio']:+.2f} at 300 K.")
 bullets(items)
@@ -145,9 +152,9 @@ r = P["nitol_rann"]
 t = f"One machine-learned model could be run here: the neural network for Mg and Al that comes with LAMMPS [8]. It is several hundred times slower than the others, so it was run once, at 300 K and in a much smaller box (10 unit cells, void radius 0.8 nm, twice the main strain rate), next to the other models in the same small box."
 if net and net["growth_strain"] == net["growth_strain"]:
     sm = {k: v["growth_strain"] for k, v in S["small_box"].items() if k != "nitol_rann" and v["growth_strain"] == v["growth_strain"]}
-    t += f" Its void starts to grow at {f1(net['growth_strain'])} % strain. The other models give {f1(min(sm.values()))} to {f1(max(sm.values()))} % there. Its ratio is {f2(r['ratio'])}, between Ercolessi 1994 ({f2(P['ercolessi1994']['ratio'])}) and Mishin 1999 ({f2(P['mishin1999']['ratio'])}), which gave {f1(sm['ercolessi1994'])} and {f1(sm['mishin1999'])} % in the small box."
+    t += f" Its void starts to grow at {f1(net['growth_strain'])} % strain. The other models give {f1(min(sm.values()))} to {f1(max(sm.values()))} % there. The planned ratio would put it before Mishin 1999 ({f2(r['ratio'])} against {f2(P['mishin1999']['ratio'])}), which is wrong. The ratio with the stress at the edge of the void puts it just after ({f2(edge(r))} against {f2(edge(P['mishin1999']))}), which fits. One run cannot settle this."
 para(t)
-para("Table 4 compares slip barriers with the quantum-mechanical (DFT) values of Li and Mishin [3], who pulled the crystal straight across the slip plane. None of the models matches both columns well. The closest is Liu 2004.")
+para("Table 4 compares slip barriers with the quantum-mechanical (DFT) values of Li and Mishin [3], who pulled the crystal straight across the slip plane. Liu 2004 comes closest, within about 6 mJ/m² in both columns. That does not make it the best model for voids: it also builds up by far the most shear stress, and no quantum-mechanical value was at hand to check that.")
 rows = [["DFT, Li and Mishin 2026", "161", "107"]]
 order = sorted([k for k in pub + ["nitol_rann"] if P[k].get("usf_n5") is not None], key=lambda k: abs(P[k]["usf_0"] - 161.1) + abs(P[k]["usf_n5"] - 106.8))
 rows += [[lab[k], f"{P[k]['usf_0']:.0f}", f"{P[k]['usf_n5']:.0f}" if P[k]['usf_n5'] > 1 else "none left"] for k in order]
@@ -197,10 +204,10 @@ code("""{ "lammps": "C:/Program Files/LAMMPS 64-bit/bin/lmp.exe", "runs_at_once"
 para("Now run the short test. It takes about a minute and ends with TEST PASSED:")
 code(""".venv\\Scripts\\python run_study.py test""")
 para("After that:")
-code(""".venv\\Scripts\\python run_study.py list      (all runs, and which are finished)
-.venv\\Scripts\\python run_study.py analyze   (tables and figures from the saved results)
-.venv\\Scripts\\python run_study.py void      (runs whatever is missing)""")
-para("All results are already in the folder, so “void” has nothing to do at first. To repeat a run yourself, delete its file in results/void and start “void” again. One main run takes about 15 to 20 minutes on one processor core. The whole study is about 30 core-hours, plus several hours for the neural network. The numbers can differ slightly in the last digits between computers.")
+code(""".venv\\Scripts\\python run_study.py list      (all runs)
+.venv\\Scripts\\python run_study.py analyze   (tables and figures)
+.venv\\Scripts\\python run_study.py void      (missing runs)""")
+para(f"All results are already in the folder, so “void” has nothing to do at first. To repeat a run yourself, delete its file in results/void and start “void” again. One main run takes about 15 to 20 minutes on one processor core. The {len(list((RESULTS / 'void').glob('*.csv')))} runs together took about {hours:.0f} core-hours on the cloud computer. The numbers can differ slightly in the last digits between computers.")
 
 doc.add_heading("10. Where everything is", 1)
 table("Folder void-model-study in the repository.", ["Path", "What it holds"], [

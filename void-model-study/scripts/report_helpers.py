@@ -80,6 +80,7 @@ def code(text):
         r = p.add_run(line)
         r.font.name, r.font.size = "Consolas", Pt(9.5)
         p.paragraph_format.space_after = Pt(0)
+        p.paragraph_format.keep_with_next = True
         p.paragraph_format.left_indent = Cm(0.6)
         shade(p._p.get_or_add_pPr(), "F1F3F5")
     doc.add_paragraph().paragraph_format.space_after = Pt(2)

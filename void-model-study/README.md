@@ -8,7 +8,16 @@
 
 *Growth strain at 10 K. The line is fitted only to the orange points. (a) The ratio fixed in the plan. (b) The same with the stress at the edge of the void, chosen after seeing the results.*
 
-@@RESULTS@@
+| Result | Value |
+|---|---|
+| Growth strain at 300 K, 9 models | 6.3 to 8.0 % (random seeds move it by about 0.06 %) |
+| Ratio (slip resistance / shear stress), rank correlation | +0.88 at 300 K, +0.85 at 10 K |
+| Slip barrier alone, rank correlation | +0.13 at 300 K, +0.56 at 10 K |
+| Edited copies at 10 K, higher slip barrier | growth moves from 7.6 to 10.2 % strain |
+| Edited copies at 10 K, more stress at the same barrier | growth moves from 10.1 to 7.4 % strain |
+| Edited copies at 10 K, almost double surface energy | growth moves from 7.9 to 8.6 % strain |
+
+*Growth strain: the strain at which the void has 1.5 times its starting volume.*
 
 **How far to trust it.** The direct test was made with one parent model (Mishin 1999). For the published models the ratio gives the order, not the exact strain. Eleven models can show a trend, not a law. All limits are in the report.
 
@@ -78,4 +87,4 @@ results/figures/    all figures
 report/             the Word report
 ```
 
-The model files are not mine and have their own licences: see [`potentials/README.md`](potentials/README.md).
+The published model files come from their own authors and have their own licences: see [`potentials/README.md`](potentials/README.md).

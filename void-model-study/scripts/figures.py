@@ -136,7 +136,7 @@ def fig_fault(P):
     for k in models("variant"):
         if k.startswith("usf") and k in P:
             axs[1].plot(x, P[k]["curve_uni5"], color=ORANGE, lw=1.6)
-            axs[1].annotate(f"{P[k]['usf_uni5']:.0f}", (x[int(np.argmax(P[k]['curve_uni5'][:-3]))], P[k]["usf_uni5"]), (0, 4),
+            axs[1].annotate(f"{P[k]['usf_uni5']:.0f}", (x[int(np.argmax(P[k]['curve_uni5'][:-3]))], P[k]["usf_uni5"]), (0, 4 if P[k]["usf_uni5"] > 120 else -15),
                             textcoords="offset points", ha="center", fontsize=9.5)
     axs[0].set(title="a  Published models", ylabel="fault energy at 5 % strain (mJ/m²)", xlabel="slip (0 = perfect, 1 = stacking fault)", xlim=(0, 1))
     axs[1].set(title="b  Edited copies of Mishin 1999", xlabel="slip (0 = perfect, 1 = stacking fault)", xlim=(0, 1), ylim=(-30, 220))
@@ -263,7 +263,7 @@ def fig_checks(M, S):
     c = S["checks"]["rate_1e10"]["growth_strain"]
     if len(c) < 3:
         return
-    ks = sorted(c, key=lambda k: M[k]["growth_strain"])
+    ks = sorted((k for k in c if k in S["published"]), key=lambda k: M[k]["growth_strain"])
     slow, big = S["checks"]["rate_1e9"]["growth_strain"], S["checks"]["box_n40"]["growth_strain"]
     fig, ax = plt.subplots(figsize=(8.6, 4.8), constrained_layout=True)
     for i, k in enumerate(ks):
