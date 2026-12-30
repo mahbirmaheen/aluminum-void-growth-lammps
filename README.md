@@ -8,6 +8,10 @@ A molecular dynamics simulation of a rectangular void in an FCC aluminum crystal
 
 > **Correction, December 2026.** In my first version LAMMPS moved the grips 4.05 times faster than I intended, because `fix move` uses lattice units by default. The peak I reported at 2.9% strain was really at 11.7%, and the crystal was shock-loaded. The input is now fixed. Everything that changed, and why, is in [CORRECTIONS.md](CORRECTIONS.md).
 
+## New: how much does the aluminum model matter?
+
+The folder [`void-model-study/`](void-model-study/) compares 11 published aluminum models and 12 edited ones on the same void, and tests which property decides when the void starts to grow. It has its own plan, code, results and a Word report. Those runs were made on a cloud computer with the help of Claude (Anthropic).
+
 ## Results
 
 | | Original run | Corrected run |
@@ -95,6 +99,7 @@ The settings are at the top of [`simulation/input_Al.lmp`](simulation/input_Al.l
 │   ├── comparison.png             both curves in one plot
 │   ├── corrected_run/             data, plots and log of the corrected input
 │   └── original_run/              first input with its data, pictures, videos
+├── void-model-study/              comparison of 23 aluminum models, own README
 ├── CORRECTIONS.md                 every mistake, why it was wrong, what changed
 ├── CITATION.cff
 ├── requirements.txt

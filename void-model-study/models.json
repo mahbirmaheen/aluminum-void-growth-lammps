@@ -1,0 +1,213 @@
+{
+ "mishin1999": {
+  "kind": "published",
+  "pair_style": "eam/alloy",
+  "file": "potentials/Al99.eam.alloy",
+  "element": "Al",
+  "label": "Mishin 1999"
+ },
+ "zope2003": {
+  "kind": "published",
+  "pair_style": "eam/alloy",
+  "file": "potentials/Al03.eam.alloy",
+  "element": "Al",
+  "label": "Zope 2003"
+ },
+ "liu2004": {
+  "kind": "published",
+  "pair_style": "eam/alloy",
+  "file": "potentials/Al-LEA.eam.alloy",
+  "element": "Al",
+  "label": "Liu 2004"
+ },
+ "winey2009": {
+  "kind": "published",
+  "pair_style": "eam/alloy",
+  "file": "potentials/Al_wkg_MSMSE_2009.set",
+  "element": "Al",
+  "label": "Winey 2009"
+ },
+ "mendelev2008": {
+  "kind": "published",
+  "pair_style": "eam/fs",
+  "file": "potentials/Al1.eam.fs",
+  "element": "Al",
+  "label": "Mendelev 2008"
+ },
+ "sturgeon2000": {
+  "kind": "published",
+  "pair_style": "eam/fs",
+  "file": "potentials/MDSL.eam.fs",
+  "element": "Al",
+  "label": "Sturgeon 2000"
+ },
+ "zhakhovsky2009": {
+  "kind": "published",
+  "pair_style": "eam/alloy",
+  "file": "potentials/Al-2009.fixed.eam.alloy",
+  "element": "Al",
+  "label": "Zhakhovsky 2009"
+ },
+ "zhou2004": {
+  "kind": "published",
+  "pair_style": "eam/alloy",
+  "file": "potentials/Al_Zhou04.eam.alloy",
+  "element": "Al",
+  "label": "Zhou 2004"
+ },
+ "ercolessi1994": {
+  "kind": "published",
+  "pair_style": "eam/alloy",
+  "file": "potentials/Al_EA.eam.alloy",
+  "element": "Al",
+  "label": "Ercolessi 1994"
+ },
+ "voterchen1987": {
+  "kind": "published",
+  "pair_style": "eam/alloy",
+  "file": "potentials/CoAl.eam.alloy",
+  "element": "Al",
+  "label": "Voter-Chen 1987"
+ },
+ "angelo1995": {
+  "kind": "published",
+  "pair_style": "eam/alloy",
+  "file": "potentials/NiAlH_jea.eam.alloy",
+  "element": "Al",
+  "label": "Angelo 1995"
+ },
+ "nitol_rann": {
+  "kind": "machine_learned",
+  "pair_style": "rann",
+  "file": "potentials/MgAl.rann",
+  "element": "Al",
+  "label": "Neural network (RANN)"
+ },
+ "usf_145": {
+  "kind": "variant",
+  "label": "usf_145",
+  "pair_style": "eam/alloy",
+  "file": "potentials/variants/usf_145.eam.alloy",
+  "element": "Al",
+  "base": "mishin1999",
+  "dphi": 0.007721190351148276,
+  "dF": 0.0
+ },
+ "usf_170": {
+  "kind": "variant",
+  "label": "usf_170",
+  "pair_style": "eam/alloy",
+  "file": "potentials/variants/usf_170.eam.alloy",
+  "element": "Al",
+  "base": "mishin1999",
+  "dphi": 0.014568716502840784,
+  "dF": 0.0
+ },
+ "usf_195": {
+  "kind": "variant",
+  "label": "usf_195",
+  "pair_style": "eam/alloy",
+  "file": "potentials/variants/usf_195.eam.alloy",
+  "element": "Al",
+  "base": "mishin1999",
+  "dphi": 0.021694251583433168,
+  "dF": 0.0
+ },
+ "surf_0700": {
+  "kind": "variant",
+  "label": "surf_0700",
+  "pair_style": "eam/alloy",
+  "file": "potentials/variants/surf_0700.eam.alloy",
+  "element": "Al",
+  "base": "mishin1999",
+  "dphi": 0.0,
+  "dF": -0.17177720395212304
+ },
+ "surf_1150": {
+  "kind": "variant",
+  "label": "surf_1150",
+  "pair_style": "eam/alloy",
+  "file": "potentials/variants/surf_1150.eam.alloy",
+  "element": "Al",
+  "base": "mishin1999",
+  "dphi": 0.0,
+  "dF": 0.16953151542266898
+ },
+ "surf_1350": {
+  "kind": "variant",
+  "label": "surf_1350",
+  "pair_style": "eam/alloy",
+  "file": "potentials/variants/surf_1350.eam.alloy",
+  "element": "Al",
+  "base": "mishin1999",
+  "dphi": 0.0,
+  "dF": 0.3679880963754621
+ },
+ "usf_105": {
+  "kind": "variant",
+  "label": "usf_105",
+  "pair_style": "eam/alloy",
+  "file": "potentials/variants/usf_105.eam.alloy",
+  "element": "Al",
+  "base": "mishin1999",
+  "dphi": -0.015548468983402668,
+  "dF": 0.0
+ },
+ "drive_16": {
+  "kind": "variant",
+  "label": "drive_16",
+  "pair_style": "eam/alloy",
+  "file": "potentials/variants/drive_16.eam.alloy",
+  "element": "Al",
+  "base": "mishin1999",
+  "dphi": -0.0041287572598233,
+  "dF": 0.0,
+  "dq": -0.005612276084271578
+ },
+ "drive_31": {
+  "kind": "variant",
+  "label": "drive_31",
+  "pair_style": "eam/alloy",
+  "file": "potentials/variants/drive_31.eam.alloy",
+  "element": "Al",
+  "base": "mishin1999",
+  "dphi": 0.003769979354693307,
+  "dF": 0.0,
+  "dq": 0.005127516637728894
+ },
+ "drive_20": {
+  "kind": "variant",
+  "label": "drive_20",
+  "pair_style": "eam/alloy",
+  "file": "potentials/variants/drive_20.eam.alloy",
+  "element": "Al",
+  "base": "mishin1999",
+  "dphi": -0.0020224274959522075,
+  "dF": 0.0,
+  "dq": -0.0027483313584047886
+ },
+ "tension_43": {
+  "kind": "variant",
+  "label": "tension_43",
+  "pair_style": "eam/alloy",
+  "file": "potentials/variants/tension_43.eam.alloy",
+  "element": "Al",
+  "base": "mishin1999",
+  "dphi": 0.0014349284628066882,
+  "dF": 0.0,
+  "dq": 0.0,
+  "dt": -0.0065864174573020025
+ },
+ "tension_63": {
+  "kind": "variant",
+  "label": "tension_63",
+  "pair_style": "eam/alloy",
+  "file": "potentials/variants/tension_63.eam.alloy",
+  "element": "Al",
+  "base": "mishin1999",
+  "dphi": -0.001441969370295899,
+  "dF": 0.0,
+  "dq": 0.0,
+  "dt": 0.006608370021073397
+ }
+}

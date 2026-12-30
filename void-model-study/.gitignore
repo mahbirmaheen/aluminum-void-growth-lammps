@@ -1,0 +1,9 @@
+# Your own machine
+settings.local.json
+runs/
+inputs/models/
+__pycache__/
+*.tmp
+potentials/MgAl.rann
+log.lammps
+*.dump

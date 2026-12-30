@@ -1,0 +1,6 @@
+{
+  "lammps": "lmp",
+  "lammps_extra_args": [],
+  "threads_per_run": 1,
+  "runs_at_once": 4
+}
