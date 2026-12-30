@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use this repository, please cite it as below, together with the potential in potentials/README.md."
-title: "Molecular dynamics of void growth in single-crystal aluminum"
+message: "If you use this repository, please cite it as below, together with the potential in void-model-study/potentials/README.md."
+title: "When does a void start to grow in aluminum? Molecular dynamics with 23 interatomic models"
 type: software
 authors:
   - family-names: "Maheen"

@@ -1,127 +1,101 @@
-# Void growth in single-crystal aluminum under fast tension (LAMMPS)
+# When does a void start to grow in aluminum?
 
-A molecular dynamics simulation of a rectangular void in an FCC aluminum crystal that is pulled along y at 300 K. It follows the average tensile stress, the stress around the void, and how the void grows.
+Molecular dynamics (LAMMPS) of a nanometer-sized void in an aluminum crystal that is pulled very fast. The same void was tested in 11 published aluminum models and 12 edited copies of one of them, 113 runs in total.
 
-![Atoms at four strain levels](results/corrected_run/snapshots.png)
+**The question.** Every such simulation depends on an interatomic model, the formula that says how atoms attract and repel each other. Which property of that model decides when the void starts to grow?
 
-*Corrected run, looking along z. Top: tensile stress σyy. Bottom: crystal structure; dark atoms are defects and void surfaces.*
+**The answer.** A void starts to grow when atom planes at its edge begin to slip. What decides when is how strongly the model resists slip compared with the stress it builds up in the stretched crystal. The energy barrier for slip alone is not enough, and surface energy matters little.
 
-> **Correction, December 2026.** In my first version LAMMPS moved the grips 4.05 times faster than I intended, because `fix move` uses lattice units by default. The peak I reported at 2.9% strain was really at 11.7%, and the crystal was shock-loaded. The input is now fixed. Everything that changed, and why, is in [CORRECTIONS.md](CORRECTIONS.md).
+![A void in four steps of the pull](void-model-study/results/figures/fig1_void_growth.png)
 
-## New: how much does the aluminum model matter?
+*A slice through one run at 300 K (Mishin 1999 model). The void keeps its shape until about 7 % strain. Then slip starts at its sides and the void grows.*
 
-The folder [`void-model-study/`](void-model-study/) compares 11 published aluminum models and 12 edited ones on the same void, and tests which property decides when the void starts to grow. It has its own plan, code, results and a Word report. Those runs were made on a cloud computer with the help of Claude (Anthropic).
+**Read more:** [Word report, 12 pages](void-model-study/report/Aluminum_void_study.docx) · [study folder](void-model-study/) · [plan, written before the main runs](void-model-study/PLAN.md) · [first simulation](first-simulation/)
 
-## Results
+## Main results
+
+| Result | Value |
+|---|---|
+| Growth strain at 300 K, 9 models | 6.3 to 8.0 % |
+| Change from random seeds alone | about 0.06 % strain |
+| Rank correlation of slip resistance / shear stress with growth strain | +0.88 at 300 K, +0.85 at 10 K |
+| Rank correlation of the slip barrier alone | +0.13 at 300 K, +0.56 at 10 K |
+
+*Growth strain: the strain at which the void has 1.5 times its starting volume. Rank correlation: +1 means the same order, 0 means no relation.*
+
+### 1. The models disagree far more than the random seeds
+
+![Growth strain and highest stress of nine models](void-model-study/results/figures/fig4_models_and_seeds.png)
+
+*Two of the 11 models cannot keep the void open at 300 K, so nine are compared here. At 10 K all 11 can be used.*
+
+### 2. The slip barrier alone does not order the models, the ratio does
+
+![Growth strain against the slip barrier and against the ratio](void-model-study/results/figures/fig6_published_models.png)
+
+*The 11 published models at 10 K. (a) Against the slip barrier. (b) Against slip resistance divided by shear stress.*
+
+### 3. A direct test agrees
+
+![Copies of one model with one property changed](void-model-study/results/figures/fig7_edited_models.png)
+
+*Copies of the Mishin 1999 model with one property changed at a time. At 10 K (blue) a higher slip barrier delays growth, and more stress brings it forward. Surface energy has only a small effect. At 300 K (orange) heat blurs the edits, and the effect of the stress almost disappears.*
+
+## How far to trust it
+
+- **A trend, not a law.** There are only 11 published models. The ratio gives their order, not the exact strain.
+- **One parent model.** The direct test used copies of Mishin 1999 only, with one run each at 10 K.
+- **Close models can change places.** This happened with the two models tested in a box with four times more atoms.
+- **The strains are not values for real aluminum.** The pull is many orders of magnitude faster than a laboratory test, and pulling five times slower brings growth forward by almost 1 % strain.
+- **The literature check is not complete.** Scopus was not searched, and one related paper (Krasnikov and Mayer, 2015, [doi:10.1016/j.ijplas.2015.06.007](https://doi.org/10.1016/j.ijplas.2015.06.007)) could not be read in full.
+
+All limits are in section 7 of the report.
+
+## The first simulation
+
+The project began with one simulation of a rectangular void between two moving grips. Its input had a unit mistake that made the pull 4.05 times too fast. Both versions are kept in [`first-simulation/`](first-simulation/), and every correction is explained in [`CORRECTIONS.md`](first-simulation/CORRECTIONS.md).
 
 | | Original run | Corrected run |
 |---|---|---|
-| Input | [`results/original_run/input_Al.lmp`](results/original_run/input_Al.lmp) | [`simulation/input_Al.lmp`](simulation/input_Al.lmp) |
-| Strain rate | 4.05 × 10¹⁰ s⁻¹ (I intended 1 × 10¹⁰) | 1 × 10¹⁰ s⁻¹ |
-| Loading | Sudden grip start, shock waves | Smooth start after 5 ps at 300 K |
+| Strain rate | 4.05 × 10¹⁰ s⁻¹ (1 × 10¹⁰ intended) | 1 × 10¹⁰ s⁻¹ |
 | Peak average stress | 7.38 GPa | 6.14 GPa |
-| Strain at the peak | 11.7% | 8.2% |
-| Final strain | 40.5% | 15% |
-| Stress at final strain | 0.39 GPa | 3.34 GPa |
+| Strain at the peak | 11.7 % | 8.2 % |
 
-![Stress-strain curves of both runs](results/comparison.png)
+![Atoms at four strain levels in the corrected run](first-simulation/results/corrected_run/snapshots.png)
 
-**What the corrected run shows**
+*Corrected run. Top: tensile stress. Bottom: crystal structure; dark atoms are defects and void surfaces.*
 
-- **Elastic part:** the stress rises almost in a straight line at first. The slope between 0.2 and 2% strain is 105 GPa, or 97 GPa if the strain is measured only between the grips. The right value to compare it with is C11, because the box keeps its width. C11 is 114 GPa for this potential in a perfect crystal at 0 K, and the void and the temperature make the sample a little softer.
-- **First dislocations:** partial dislocations start at the corners of the void at about 5% strain. By 6% they are clearly growing.
-- **Peak:** 6.14 GPa at 8.2% strain. After it, the void grows sideways and the crystal next to it becomes disordered, so the average stress falls.
-- **Void shape:** the void goes from about 4 nm to about 15 nm wide at 15% strain. The crystal directly above and below it carries almost no stress, because the void cuts the load path there.
-- **No new voids** open away from the main one up to 15% strain. In the original run they did, first at about 16% strain, along the line where the two shock waves met. The shock loading is the likely cause, but the corrected run would have to go further than 15% to be sure.
+## Run it
 
-The two stresses are not defined in exactly the same way. The original one is divided by the whole box, grips included; with the definition of the corrected run its peak would be about 7.9 GPa.
+You need [LAMMPS](https://docs.lammps.org/Install.html) with the MANYBODY package and Python 3.10 or newer.
 
-Use the corrected run if you want numbers. The original run is kept, with its pictures and videos, in [`results/original_run/`](results/original_run/).
-
-## Quick start
-
-You need [LAMMPS](https://docs.lammps.org/Install.html) with the MANYBODY package and Python 3.10 or newer. Run everything from the top folder of the repository.
-
-```bash
+```
 git clone https://github.com/mahbirmaheen/lammps-aluminum-void-fracture.git
-cd lammps-aluminum-void-fracture
-pip install -r requirements.txt
-
-# 1. Short test on a small box (about a minute)
-lmp -in simulation/input_Al.lmp -var nx 24 -var ny 16 -var nz 3 -var voidx 4 -var voidy 2 -var nequil 500 -var maxstrain 0.05 -var out output/test
-
-# 2. Full run (199,690 atoms, 20,000 steps; about 30 minutes on 4 CPU cores)
-mpirun -np 4 lmp -in simulation/input_Al.lmp
-
-# 3. Table, summary and plot of your run
-python scripts/analyze_stress_strain.py output/stress_strain.txt
-
-# 4. Pictures of the atoms
-python scripts/plot_snapshots.py output/void_Al.dump output/snapshots.png
+cd lammps-aluminum-void-fracture/void-model-study
+python -m pip install -r requirements.txt
+python run_study.py test
+python run_study.py analyze
 ```
 
-If you don't have LAMMPS, `pip install "lammps[mpi]"` gives you a ready-made `lmp`. On Windows the LAMMPS installer works too; use `mpiexec` in place of `mpirun`.
-
-`python scripts/analyze_stress_strain.py` without a file name rebuilds the tables and plots in `results/`. You can also open `output/void_Al.dump` in [OVITO](https://www.ovito.org/) and color the atoms by `v_syy` or `v_svm`.
-
-## Settings
-
-The settings are at the top of [`simulation/input_Al.lmp`](simulation/input_Al.lmp), and each one can be changed on the command line, for example `-var rate 0.005`.
-
-| Setting | Value |
-|---|---|
-| Potential | EAM, `Al99.eam.alloy` (Mishin et al. 1999) |
-| Box | 100 × 50 × 10 unit cells (406.5 × 203.3 × 40.7 Å), 199,690 atoms |
-| Lattice constant | 4.065 Å (zero pressure at 300 K for this potential) |
-| Crystal axes | x, y, z along [100], [010], [001] |
-| Void | 10 × 5 unit cells, through the full thickness |
-| Boundaries | Periodic in x and z, free in y |
-| Grips | 5 atom planes at each end, moved at ±1.02 Å/ps |
-| Temperature | 300 K, Nosé-Hoover on the x and z velocities, damping 0.1 ps |
-| Time step | 1 fs |
-| Equilibration / pulling | 5 ps / 15 ps |
-| Strain rate / final strain | 1 × 10¹⁰ s⁻¹ / 15% |
-
-**Strain** is the change in length divided by the starting length of the whole sample. The grips are rigid, so the crystal between them is stretched 1.09 times more.
-
-**Stress** is the average σyy between the grips, with the void included in the volume. The force on the grips divided by the cross-section is written out as a second check.
+`test` is a short run that ends with `TEST PASSED` after about a minute. `analyze` rebuilds all tables and figures from the saved results and does not need LAMMPS. The steps for Windows with VS Code are in the [study README](void-model-study/README.md#run-it-on-windows-with-vs-code). They have not been tried on a real Windows PC yet.
 
 ## Folders
 
 ```
-├── simulation/input_Al.lmp        corrected LAMMPS input
-├── potentials/                    aluminum potential and its source
-├── scripts/
-│   ├── analyze_stress_strain.py   table, summary and stress-strain plots
-│   ├── plot_snapshots.py          pictures of the atoms
-│   └── plot_stress_wave.py        shock waves in the original run
-├── results/
-│   ├── comparison.png             both curves in one plot
-│   ├── corrected_run/             data, plots and log of the corrected input
-│   └── original_run/              first input with its data, pictures, videos
-├── void-model-study/              comparison of 23 aluminum models, own README
-├── CORRECTIONS.md                 every mistake, why it was wrong, what changed
-├── CITATION.cff
-├── requirements.txt
-└── LICENSE
+void-model-study/     the study of 23 models: plan, code, models, results, Word report
+first-simulation/     the single simulation: corrected input, original input, results, videos
+CITATION.cff          how to cite this repository
+LICENSE               MIT, for everything except the model files
 ```
 
-## Limits
+## Who did what
 
-- **Strain rate:** 10¹⁰ s⁻¹ is many orders of magnitude faster than a laboratory tensile test. The stresses are far above the strength of real aluminum parts.
-- **Uniaxial strain:** the box cannot shrink in x and z, so the sideways stress is tensile too. This helps voids grow and is closer to spall than to a normal tensile test.
-- **Size:** the void is about 4 × 2 nm and the periodic box repeats it every 40 nm. The crystal has no grain boundaries, no impurities and no dislocations at the start.
-- **One run:** each result comes from one random seed, so there are no error bars.
+**Mahbir Ahmed Maheen** (Materials and Metallurgical Engineering, BUET) made the original simulation and this repository, and asked for the full study.
 
-## References
+**Claude**, an AI model by Anthropic, found and corrected the mistakes in the first simulation, and planned the study, wrote its code, ran it, analyzed the results and drafted the report. The corrected run and all runs of the study were made on cloud computers, not on Mahbir's PC.
 
-1. Y. Mishin, D. Farkas, M. J. Mehl, D. A. Papaconstantopoulos, *Phys. Rev. B* 59, 3393 (1999). [doi:10.1103/PhysRevB.59.3393](https://doi.org/10.1103/PhysRevB.59.3393). Potential file from the [NIST Interatomic Potentials Repository](https://www.ctcms.nist.gov/potentials/).
-2. A. P. Thompson et al., LAMMPS, *Comput. Phys. Commun.* 271, 108171 (2022). [doi:10.1016/j.cpc.2021.108171](https://doi.org/10.1016/j.cpc.2021.108171)
-3. S. Plimpton, *J. Comput. Phys.* 117, 1 (1995). [doi:10.1006/jcph.1995.1039](https://doi.org/10.1006/jcph.1995.1039)
-4. A. Stukowski, OVITO, *Model. Simul. Mater. Sci. Eng.* 18, 015012 (2010). [doi:10.1088/0965-0393/18/1/015012](https://doi.org/10.1088/0965-0393/18/1/015012)
+Contact: [LinkedIn](https://linkedin.com/in/mahbirmaheen) · [Email](mailto:mahbirmaheen.mse@gmail.com)
 
-## Author and license
+## License
 
-**Mahbir Ahmed Maheen** · [LinkedIn](https://linkedin.com/in/mahbirmaheen) · [Email](mailto:mahbirmaheen.mse@gmail.com)
-
-My scripts, text and results are under the [MIT License](LICENSE). The potential file is not mine; see [`potentials/README.md`](potentials/README.md).
+The code, text and results are under the [MIT License](LICENSE). The published model files come from their own authors and keep their own licences: see [`void-model-study/potentials/README.md`](void-model-study/potentials/README.md) and [`first-simulation/potentials/README.md`](first-simulation/potentials/README.md).

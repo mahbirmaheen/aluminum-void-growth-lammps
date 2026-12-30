@@ -1,6 +1,6 @@
 # Aluminum models used in this study
 
-These files are not mine. They were made by the authors below and are shared through the [OpenKIM repository](https://openkim.org) and the [NIST Interatomic Potentials Repository](https://www.ctcms.nist.gov/potentials/system/Al/). The copies here come unchanged from the OpenKIM model collection of 28 January 2021, as packaged by Ubuntu (`openkim-models`). If you use one, cite its paper and name the repository.
+These files were not made for this study. They come from the authors below and are shared through the [OpenKIM repository](https://openkim.org) and the [NIST Interatomic Potentials Repository](https://www.ctcms.nist.gov/potentials/system/Al/). The copies here come unchanged from the OpenKIM model collection of 28 January 2021, as packaged by Ubuntu (`openkim-models`). If you use one, cite its paper and name the repository.
 
 | File | Model | Paper | Licence in OpenKIM |
 |---|---|---|---|

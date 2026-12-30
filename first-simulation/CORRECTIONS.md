@@ -1,5 +1,7 @@
 # Corrections to the first version
 
+*File names below are relative to this folder, `first-simulation`. The corrections were made with the help of Claude (Anthropic).*
+
 The first version of this repository had mistakes in the input script, the Python scripts and the README. This page lists each one, why it was wrong and what changed. The original data, pictures and videos are kept unchanged in [`results/original_run/`](results/original_run/).
 
 ## The most important one: the strain was 4.05 times too small

@@ -25,7 +25,7 @@ hours = sum(json.loads(f.open(encoding="utf-8").readline()[2:]).get("minutes", 0
 # =============================================================================
 doc.add_heading("What decides when a void starts to grow in aluminum simulations?", 0)
 para("A comparison of 11 published interatomic models and 12 edited ones with molecular dynamics")
-para("Mahbir Ahmed Maheen, Department of Materials and Metallurgical Engineering, BUET\n27 December 2026. Working report, not peer reviewed. The simulations, the analysis and this draft were made with Claude, an AI model by Anthropic (section 11).")
+para("Mahbir Ahmed Maheen, Department of Materials and Metallurgical Engineering, BUET\n30 December 2026. Working report, not peer reviewed. The simulations, the analysis and this draft were made with Claude, an AI model by Anthropic (section 11).")
 
 doc.add_heading("1. The short answer", 1)
 para("**A void starts to grow when atom planes at its edge begin to slip. What decides when is how strongly a model resists slip compared with the stress it builds up in the stretched crystal.** The slip barrier alone, which was the first guess, is not enough.")
@@ -193,8 +193,7 @@ bullets([
     "In VS Code open a terminal (Terminal, New Terminal) and get the files:",
 ], "List Number")
 code("""git clone https://github.com/mahbirmaheen/lammps-aluminum-void-fracture.git
-cd lammps-aluminum-void-fracture
-git checkout study/void-models""")
+cd lammps-aluminum-void-fracture""")
 para("Then choose File, Open Folder, and open the folder void-model-study inside it. Open a new terminal there and type:")
 code("""python -m venv .venv
 .venv\\Scripts\\python -m pip install -r requirements.txt
@@ -223,8 +222,8 @@ table("Folder void-model-study in the repository.", ["Path", "What it holds"], [
 ], [5.2, 11.0])
 
 doc.add_heading("11. Who did what", 1)
-para("The simulations were run on a cloud computer with four processor cores, not on Mahbir’s PC. Claude, an AI model by Anthropic, planned the study, wrote the code, ran the simulations, analyzed the results and drafted this report, at Mahbir’s request. The study grew out of Mahbir’s own simulation of a void in aluminum, which is in the same repository.")
-para("**Mahbir’s own part:** [to be filled in by Mahbir, for example: read and checked the code, repeated these runs on Mahbir’s own PC, checked the literature in Scopus, changed or added ...]")
+para("The simulations were run on a cloud computer with four processor cores, not on Mahbir’s PC. Claude, an AI model by Anthropic, planned the study, wrote the code, ran the simulations, analyzed the results and drafted this report, at Mahbir’s request.")
+para("Mahbir made the original simulation of a void in aluminum that this study grew out of, set up the repository and asked for the full study. The original simulation is in the folder first-simulation of the same repository.")
 
 doc.add_heading("References", 1)
 refs = [

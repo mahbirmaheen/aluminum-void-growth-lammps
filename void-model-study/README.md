@@ -27,7 +27,7 @@ The full explanation is in the Word report: [`report/Aluminum_void_study.docx`](
 
 The simulations were run on a cloud computer with four processor cores, not on Mahbir's PC. Claude, an AI model by Anthropic, planned the study, wrote the code, ran the simulations, analyzed the results and drafted the report, at Mahbir's request.
 
-**Mahbir's own part:** *[to be filled in by Mahbir]*
+Mahbir made the original simulation of a void in aluminum that this study grew out of ([`first-simulation/`](../first-simulation/)), set up this repository and asked for the full study.
 
 ## Run it on Windows with VS Code
 
@@ -38,7 +38,6 @@ Not tried on a real Windows PC yet. A Windows build of LAMMPS (7 Feb 2024) under
    ```
    git clone https://github.com/mahbirmaheen/lammps-aluminum-void-fracture.git
    cd lammps-aluminum-void-fracture
-   git checkout study/void-models
    ```
 3. Choose **File > Open Folder** and open the folder `void-model-study`. In a new terminal:
    ```
