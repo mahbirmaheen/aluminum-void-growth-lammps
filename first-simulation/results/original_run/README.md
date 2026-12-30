@@ -27,7 +27,9 @@ The videos have 21 frames, one every 500 steps (2% strain). `front.mp4` looks al
 
 ## Rerun of the same input
 
-`rerun_check/flow_stress_vs_strain.txt` comes from running the same `input_Al.lmp` again on another computer (a cloud machine, 4 processes, LAMMPS 22 Jul 2025). The two curves differ by 0.10 GPa at most, both peak at step 2,900 (7.38 and 7.37 GPa), and the box ends 40.5% longer. With one process instead of four, the first two lines match the original file to the last digit. `rerun_check/stress_wave.png` shows the shock waves in that rerun and was made with `scripts/plot_stress_wave.py`.
+`rerun_check/flow_stress_vs_strain.txt` comes from running the same `input_Al.lmp` again on another computer (a cloud machine, 4 processes, LAMMPS 22 Jul 2025). The two curves differ by 0.10 GPa at most, both peak at step 2,900 (7.38 and 7.37 GPa), and the box ends 40.5% longer. With one process instead of four, the first two lines match the original file to the last digit. `rerun_check/stress_wave.png` shows the shock waves in that rerun and was made with `scripts/plot_stress_wave.py`, which also saves the curves in `stress_wave.csv`.
+
+![Stress along the crystal at three times](rerun_check/stress_wave.png)
 
 To run it yourself, start in the top folder of the repository. This way your output cannot overwrite the original data file:
 

@@ -5,5 +5,5 @@ type: software
 authors:
   - family-names: "Maheen"
     given-names: "Mahbir Ahmed"
-repository-code: "https://github.com/mahbirmaheen/lammps-aluminum-void-fracture"
+repository-code: "https://github.com/mahbirmaheen/aluminum-void-growth-lammps"
 license: MIT

@@ -24,6 +24,8 @@ A molecular dynamics simulation of a rectangular void in an FCC aluminum crystal
 
 ![Stress-strain curves of both runs](results/comparison.png)
 
+![The corrected run, with pictures of the atoms at three strains](results/corrected_run/stress_strain.png)
+
 **What the corrected run shows**
 
 - **Elastic part:** the stress rises almost in a straight line at first. The slope between 0.2 and 2% strain is 105 GPa, or 97 GPa if the strain is measured only between the grips. The right value to compare it with is C11, because the box keeps its width. C11 is 114 GPa for this potential in a perfect crystal at 0 K, and the void and the temperature make the sample a little softer.
@@ -41,8 +43,8 @@ Use the corrected run if you want numbers. The original run is kept, with its pi
 You need [LAMMPS](https://docs.lammps.org/Install.html) with the MANYBODY package and Python 3.10 or newer. Run everything from this folder, `first-simulation`.
 
 ```bash
-git clone https://github.com/mahbirmaheen/lammps-aluminum-void-fracture.git
-cd lammps-aluminum-void-fracture/first-simulation
+git clone https://github.com/mahbirmaheen/aluminum-void-growth-lammps.git
+cd aluminum-void-growth-lammps/first-simulation
 pip install -r requirements.txt
 
 # 1. Short test on a small box (about a minute)
@@ -60,7 +62,7 @@ python scripts/plot_snapshots.py output/void_Al.dump output/snapshots.png
 
 If you don't have LAMMPS, `pip install "lammps[mpi]"` gives you a ready-made `lmp`. On Windows the LAMMPS installer works too; use `mpiexec` in place of `mpirun`.
 
-`python scripts/analyze_stress_strain.py` without a file name rebuilds the tables and plots in `results/`. You can also open `output/void_Al.dump` in [OVITO](https://www.ovito.org/) and color the atoms by `v_syy` or `v_svm`.
+The pictures in `results/` can be drawn again from the saved data: run `analyze_stress_strain.py`, `plot_snapshots.py` and `plot_stress_wave.py` in `scripts/` without a file name. You can also open `output/void_Al.dump` in [OVITO](https://www.ovito.org/) and color the atoms by `v_syy` or `v_svm`.
 
 ## Settings
 

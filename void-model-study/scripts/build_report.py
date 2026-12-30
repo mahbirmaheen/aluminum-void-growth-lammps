@@ -107,11 +107,11 @@ doc.add_heading("5. Results", 1)
 doc.add_heading("5.1 The models disagree far more than the random seeds", 2)
 para(f"All curves in Figure 3 come from the same void in the same box. Only the model differs. The highest stress ranges from {f1(S['spread']['peak_stress']['lowest'])} to {f1(S['spread']['peak_stress']['highest'])} GPa and the growth strain from {f1(sp['lowest'])} to {f1(sp['highest'])} %. The spread between models (standard deviation {f2(sp['model_sd'])} % strain) is about {sp['model_sd'] / sp['seed_sd']:.0f} times the spread between seeds ({f2(sp['seed_sd'])} %). A result from one model is therefore a statement about that model as much as about aluminum.")
 figure("fig3_curves", "All nine models that keep the void at 300 K, mean of the seeds. (a) Stress along the pull. (b) Void volume. Up to about 6 % strain the voids only stretch. Then growth takes off, at a different strain in each model.")
-figure("fig4_models_and_seeds", "(a) Growth strain and (b) highest stress at 300 K. Gray points are single runs with different random seeds. Most are hidden behind the mean. The two orders are different: a model with a high stress does not have to hold its void longer.", 15.5)
+figure("fig4_models_and_seeds", "(a) Growth strain and (b) highest stress at 300 K. Bars: mean of three runs. White dots: the single runs with different random seeds. The two orders are different: a model with a high stress does not have to hold its void longer.")
 
 doc.add_heading("5.2 One property orders the models best", 2)
 para(f"Of the nine properties on the list, slip resistance divided by shear stress gives by far the best order. At 10 K its rank correlation with the growth strain is {rr['rho']:+.2f}. The chance that any of nine unrelated properties would do this well is about {100 * rr['p_all']:.0f} %. Leaving out one model at a time keeps the value between {f2(rr['loo_min'])} and {f2(rr['loo_max'])}. At 300 K the value is {hr['rho']:+.2f} (chance about {100 * hr['p_all']:.0f} %).")
-figure("fig5_nine_properties", "How well each of the nine properties orders the published models. Blue: 10 K. Orange: 300 K. The gray bars show how much the value moves when one model is left out.", 15)
+figure("fig5_nine_properties", "How well each of the nine properties orders the published models. Blue: 10 K. Red: 300 K. The black ranges show how much the value moves when one model is left out.")
 para(f"Surface energy comes second at 10 K ({rs['rho']:+.2f}), but with a minus sign: models with a higher surface energy grow their voids earlier. The edited copies show that surface energy itself has a small effect in the other direction (section 5.3). So this correlation is most likely a side effect of other differences between the models. This is why the edited copies were needed.")
 figure("fig6_published_models", "The 11 published models at 10 K. (a) Against the slip barrier alone. Liu 2004 has one of the highest barriers and still grows early, because it also builds up the most shear stress. (b) Against the ratio.")
 
@@ -123,9 +123,9 @@ bullets([
     f"**Tension only.** With 1 GPa less tension at 5 % strain growth starts at {f1(V['tension_43'])} %, with 1 GPa more at {f1(V['tension_63'])} %. The unedited model gives {f1(V['mishin1999'])} %. So tension counts as well, and shear stress alone is not the whole story.",
     "**Surface energy.** Only a small effect.",
 ])
-figure("fig7_edited_models", "Copies of the Mishin 1999 model with one property changed. Blue: 10 K, one run each. Orange: 300 K, mean of three seeds. At 300 K heat blurs the edits: the effect of the slip barrier gets smaller, and the effect of the stress almost disappears.", 14.5)
+figure("fig7_edited_models", "Copies of the Mishin 1999 model with one property changed. Blue: 10 K, one run each. Red: 300 K, mean of three seeds. Hollow points: the model before editing. At 300 K heat blurs the edits: the effect of the slip barrier gets smaller, and the effect of the stress almost disappears.")
 para("Why would both stresses count? Slip starts at the edge of the void, not far away from it. In an elastic body with a round hole, the shear stress at the side of the hole contains both the shear and the tension of the crystal around it [10]. Figure 8 therefore shows two ratios. The first is the one from the plan. The second uses the stress at the edge of the hole. It contains no fitted number, but it was chosen after seeing the results, so it is an explanation to test and not a confirmed one.")
-figure("fig8_one_curve", "Growth strain at 10 K against two versions of the ratio. The line is fitted only to the copies with an edited slip barrier. (a) With the planned ratio the shear-stress copies lie on the line, but the two tension copies do not. (b) With the stress at the edge of the void all edited copies lie near one line.", 16.4)
+figure("fig8_one_curve", "Growth strain at 10 K against two versions of the ratio. The line is fitted only to the copies with an edited slip barrier. (a) With the planned ratio the shear-stress copies lie on the line, but the two tension copies do not. (b) With the stress at the edge of the void all edited copies shown here lie near one line. Copies with an edited surface energy are left out.")
 para(f"In panel b the copies with an edited stress were not used for the line. The shear-stress copies still lie within about {f1(ce['rms_drive'])} % strain of it, and the tension copies too ({f1(ce['rms_tension'])} %). The published models scatter more, by {f1(ce['rms_published'])} % strain, against {f1(cv['rms_published'])} % in panel a. Their order is a little worse, though (rank correlation {f2(ce['rho'])} against {f2(cv['rho'])}). With 11 models this does not decide between the two versions. In both, the scatter is too large to predict the growth strain of a new model.")
 
 doc.add_heading("5.4 Two models close the void by themselves", 2)
@@ -145,7 +145,7 @@ items.append(f"**The strain at which the properties are calculated** (5 % in the
 items.append(f"**Another limit for growth** (1.4 or 2 times the starting volume instead of 1.5) gives {S['rho_growth14']['ratio']:+.2f} and {S['rho_growth20']['ratio']:+.2f} at 300 K.")
 bullets(items)
 if (RESULTS / "figures" / "fig9_checks.png").exists():
-    figure("fig9_checks", "Growth strain at 300 K in the main runs and in the checks.", 14)
+    figure("fig9_checks", "Growth strain at 300 K in the main runs and in the checks. The slower pull and the larger box were tested with two models only. In the larger box these two change places.")
 
 doc.add_heading("5.6 A neural-network model and quantum-mechanical values", 2)
 r = P["nitol_rann"]
@@ -192,8 +192,8 @@ bullets([
     "Install Python 3.10 or newer from python.org (tick “Add python.exe to PATH”), Git, VS Code and its Python extension. You need LAMMPS with the MANYBODY package.",
     "In VS Code open a terminal (Terminal, New Terminal) and get the files:",
 ], "List Number")
-code("""git clone https://github.com/mahbirmaheen/lammps-aluminum-void-fracture.git
-cd lammps-aluminum-void-fracture""")
+code("""git clone https://github.com/mahbirmaheen/aluminum-void-growth-lammps.git
+cd aluminum-void-growth-lammps""")
 para("Then choose File, Open Folder, and open the folder void-model-study inside it. Open a new terminal there and type:")
 code("""python -m venv .venv
 .venv\\Scripts\\python -m pip install -r requirements.txt
@@ -218,12 +218,23 @@ table("Folder void-model-study in the repository.", ["Path", "What it holds"], [
     ["scripts/", "properties, edited models, measurement, statistics, figures, this report"],
     ["results/void/", "one small table per run"],
     ["results/*.csv", "properties, results per run and per model, correlations"],
-    ["results/figures/", "the figures in this report"],
+    ["results/figures/", "Figures 1 to 9 of this report"],
 ], [5.2, 11.0])
 
 doc.add_heading("11. Who did what", 1)
 para("The simulations were run on a cloud computer with four processor cores, not on Mahbir’s PC. Claude, an AI model by Anthropic, planned the study, wrote the code, ran the simulations, analyzed the results and drafted this report, at Mahbir’s request.")
-para("Mahbir made the original simulation of a void in aluminum that this study grew out of, set up the repository and asked for the full study. The original simulation is in the folder first-simulation of the same repository.")
+para("Mahbir made the original simulation of a void in aluminum that this study grew out of, set up the repository and asked for the full study. The original simulation is in the folder first-simulation of the same repository and is shown in section 12.")
+
+doc.add_heading("12. The first simulation", 1)
+FIRST = ROOT.parent / "first-simulation" / "results"
+one, two = (dict(line.rstrip("\n").split(",") for line in open(FIRST / d / "summary.csv", encoding="utf-8")) for d in ("original_run", "corrected_run"))
+para("The study grew out of one simulation by Mahbir: a crystal of 199,690 aluminum atoms with a rectangular void, pulled along y by two moving grips at 300 K. Its input had a unit mistake. LAMMPS read the speed of the grips in lattice units, so the crystal was pulled 4.05 times faster than intended, and the strain written to the file was 4.05 times too small. The input was corrected and run again on a cloud computer. All corrections are listed in first-simulation/CORRECTIONS.md.")
+para(f"In the original run the average stress reaches {one['Peak stress (GPa)']} GPa at {one['Strain at peak (%)']} % strain. In the corrected run it reaches {two['Peak stress (GPa)']} GPa at {two['Strain at peak (%)']} %.")
+figure(FIRST / "comparison.png", "Average stress along the pull in the original run (strain corrected) and in the corrected run.")
+figure(FIRST / "corrected_run" / "stress_strain.png", "The corrected run. (a) Average stress along the pull. (b, c, d) Atoms around the void at 5, 8 and 15 % strain. The stress falls once slip has spread from the corners of the void.")
+figure(FIRST / "corrected_run" / "snapshots.png", "The corrected run at 0, 5, 10 and 15 % strain. Top: stress along the pull. Bottom: crystal structure. The crystal directly above and below the void carries almost no stress.")
+figure(FIRST / "original_run" / "rerun_check" / "stress_wave.png", "The original input, run again on a cloud computer. The grips started at full speed and sent two shock waves into the crystal. They met in the middle after about 2 ps, which raised the stress there to 13.5 GPa for a moment.")
+para("Both runs have one random seed, and they differ in more than the speed: the corrected run also starts smoothly after a rest of 5 ps. They show how much a unit mistake can change a result. They are not a test of the ratio in section 5.")
 
 doc.add_heading("References", 1)
 refs = [

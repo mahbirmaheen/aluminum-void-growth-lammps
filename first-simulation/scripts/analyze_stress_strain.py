@@ -1,9 +1,10 @@
 """Turn the LAMMPS stress-strain output into a CSV, a short summary and a plot.
 
-Usage (from the top folder of the repository):
+Usage (from the folder first-simulation):
 
     python scripts/analyze_stress_strain.py
-        Rebuild the tables and plots of both runs in results/.
+        Rebuild the tables of both runs, results/comparison.png and
+        results/corrected_run/stress_strain.png.
 
     python scripts/analyze_stress_strain.py output/stress_strain.txt
         Analyze your own run. The files are written next to the input file.
@@ -13,11 +14,11 @@ Stress is positive in tension and is never replaced by its absolute value.
 import argparse
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+
+from plot_style import ORIGINAL as VIOLET
+from plot_style import HOT, INK, LEFT, RIGHT, SOFT, TOP, arrow, box, glow, key, new, save
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL = ROOT / "results" / "original_run"
@@ -26,8 +27,6 @@ CORRECTED = ROOT / "results" / "corrected_run"
 # In the original input, fix move read the grip speed in lattice units per ps,
 # so the real strain is the written strain times the lattice constant.
 ORIGINAL_STRAIN_FACTOR = 4.05
-
-BLUE, ORANGE, INK, GRAY = "#257de0", "#f47230", "#191919", "#666666"
 
 STRAIN, STRESS, GRIP = "Strain (%)", "Stress yy (GPa)", "Grip stress (GPa)"
 
@@ -78,60 +77,70 @@ def summarize(df):
     return pd.DataFrame(rows, columns=["Property", "Value"])
 
 
-def new_axes(xlabel, ylabel):
-    fig, ax = plt.subplots(figsize=(7.2, 4.6), layout="constrained")
-    ax.set_xlabel(xlabel, color=INK, fontsize=12)
-    ax.set_ylabel(ylabel, color=INK, fontsize=12)
-    ax.tick_params(direction="in", top=True, right=True, colors=INK, labelsize=11)
-    return fig, ax
-
-
-def finish(fig, ax, path):
-    ax.set_xlim(left=0)
-    fig.savefig(path, dpi=200)
-    plt.close(fig)
-
-
-def label_peak(ax, df, dx=0.0):
+def draw_curve(ax, df, color, strength=.5, ls="-", lw=4.6):
+    glow(ax, df[STRAIN], df[STRESS], color, strength=strength)
+    ax.plot(df[STRAIN], df[STRESS], color=color, lw=lw, ls=ls, zorder=4)
     peak = df.loc[df[STRESS].idxmax()]
-    ax.annotate(f"{peak[STRESS]:.2f} GPa at {peak[STRAIN]:.1f}%",
-                (peak[STRAIN], peak[STRESS]), xytext=(dx, 9),
-                textcoords="offset points", ha="right" if peak[STRAIN] > 0.8 * df[STRAIN].max() else "center",
-                color=INK, fontsize=10.5)
+    ax.plot(peak[STRAIN], peak[STRESS], "o", ms=16, color=color, mec="white", mew=2.4, zorder=6)
+    return peak[STRAIN], peak[STRESS]
 
 
-def plot_run(df, path, title):
-    fig, ax = new_axes("Strain (%)", "Average tensile stress, σyy (GPa)")
-    ax.plot(df[STRAIN], df[STRESS], color=BLUE, lw=2, label="Average over the atoms")
-    if GRIP in df:
-        ax.plot(df[STRAIN], df[GRIP], color=ORANGE, lw=1, alpha=0.8, zorder=1,
-                label="Force on the grips / area")
-        ax.legend(frameon=False, fontsize=10.5)
-    label_peak(ax, df)
-    low = min(0, df[STRESS].min(), df[GRIP].min() if GRIP in df else 0)
-    top = max(df[STRESS].max(), df[GRIP].max() if GRIP in df else 0)
-    ax.set_ylim(low - 0.3, top * 1.14)
-    ax.set_title(title, color=INK, fontsize=12)
-    finish(fig, ax, path)
+def big_label(ax, x, y, df, color, ha="left"):
+    """The highest stress in large type, with its strain below."""
+    peak = df.loc[df[STRESS].idxmax()]
+    ax.text(x, y, f"{peak[STRESS]:.2f} GPa", color=color, fontsize=34, fontweight="bold", ha=ha, va="bottom", zorder=7)
+    ax.text(x, y - .1, f"at {peak[STRAIN]:.1f} % strain", color=SOFT, fontsize=19, ha=ha, va="top", zorder=7)
+
+
+def plot_run(df, path, headline="Stress in the crystal while it is pulled", atoms=None):
+    """One run. atoms: saved atom positions from plot_snapshots.py, drawn beside the curve."""
+    peak = df.loc[df[STRESS].idxmax()]
+    pictures = [k for k in (5, 8, 15) if atoms and f"x{k}" in atoms]
+    fig = new(headline, "One aluminum crystal with a void, pulled at 300 K." + (" Right: the atoms around the void." if pictures else ""))
+    ax = box(fig, LEFT, .70 if pictures else RIGHT, "a" if pictures else None, "Stress along the pull")
+    if not pictures:
+        fig.text(LEFT, TOP + .022, "Stress along the pull", fontsize=22, fontweight="bold")
+    end = df[STRAIN].max()
+    ax.set(xlim=(0, end * 1.02), ylim=(min(0, df[STRESS].min() * 1.1), df[STRESS].max() * 1.32), xlabel="strain (%)", ylabel="stress (GPa)")
+    draw_curve(ax, df, HOT)
+    big_label(ax, peak[STRAIN] - end * (.085 if pictures else -.015), peak[STRESS] * 1.13, df, HOT)
+    if pictures:
+        from plot_snapshots import NAMES, draw_structure
+        for k in (5, 15):
+            y = np.interp(k, df[STRAIN], df[STRESS])
+            ax.plot(k, y, "o", ms=14, color="white", mec=INK, mew=3, zorder=6, clip_on=False)
+        y5 = np.interp(5, df[STRAIN], df[STRESS])
+        arrow(ax, "first damage at the\nvoid corners", (5, y5), (2.5, 6.3), size=19)
+        y15 = np.interp(15, df[STRAIN], df[STRESS])
+        arrow(ax, "slip bands have\ncrossed the crystal", (14.96, y15), (13.15, 6.45), size=19)
+        h, gap = .156, .061
+        for i, k in enumerate(pictures):
+            y1 = TOP - i * (h + gap)
+            b = box(fig, .735, RIGHT, "bcd"[i], f"{k} %: " + ("first damage", "near the peak", "slip bands")[i], y0=y1 - h, y1=y1, size=20, gap=.022)
+            draw_structure(b, atoms, k, view=(13.4, None))
+        key(fig, [("o", c, n, {}) for c, n in NAMES], x=.325)
+    save(fig, path)
 
 
 def plot_comparison(first, second, path):
-    fig, ax = new_axes("Strain (%)", "Average tensile stress, σyy (GPa)")
-    for df, color, name in ((first, ORANGE, "Original run (shock-loaded, 4×10$^{10}$ s$^{-1}$)"),
-                            (second, BLUE, "Corrected run (1×10$^{10}$ s$^{-1}$)")):
-        ax.plot(df[STRAIN], df[STRESS], color=color, lw=2, label=name)
-    ax.set_ylim(-0.4, max(first[STRESS].max(), second[STRESS].max()) * 1.12)
-    ax.legend(frameon=False, fontsize=10.5)
-    finish(fig, ax, path)
+    fig = new("Pulling 4 times too fast raised and delayed the peak", "The same crystal with a void. The original input had a unit error, so the grips moved 4 times as fast as planned.")
+    ax = box(fig, LEFT, RIGHT)
+    fig.text(LEFT, TOP + .022, "Stress along the pull", fontsize=22, fontweight="bold")
+    ax.set(xlim=(0, 41), ylim=(-.45, 9.2), xlabel="strain (%)", ylabel="stress (GPa)")
+    x, y = draw_curve(ax, first, VIOLET, strength=.38, ls=(0, (2.4, 1.6)))
+    big_label(ax, x + 1.2, y + .55, first, VIOLET)
+    x, y = draw_curve(ax, second, HOT, strength=.6)
+    big_label(ax, x - 1.6, y + 1.05, second, HOT, ha="right")
+    key(fig, [("line", VIOLET, "original run, 4 % strain per picosecond", dict(ls=(0, (1.6, 1.4)), solid_capstyle="butt")), ("line", HOT, "corrected run, 1 % strain per picosecond", {})], x=LEFT)
+    save(fig, path)
 
 
-def analyze(source, folder, title):
+def tables(source, folder):
     df = load(source)
     df.round(6).to_csv(folder / "stress_strain.csv", index=False)
     table = summarize(df)
     table.to_csv(folder / "summary.csv", index=False)
-    plot_run(df, folder / "stress_strain.png", title)
-    print(f"\n{title}\n{table.to_string(index=False)}")
+    print(f"\n{source}\n{table.to_string(index=False)}")
     return df
 
 
@@ -143,11 +152,12 @@ def main():
 
     if args.datafile:
         source = Path(args.datafile)
-        analyze(source, source.parent, "Aluminum with a central void")
+        plot_run(tables(source, source.parent), source.parent / "stress_strain.png")
         return
-    first = analyze(ORIGINAL / "flow_stress_vs_strain.txt", ORIGINAL,
-                    "Original run, strain axis corrected")
-    second = analyze(CORRECTED / "stress_strain.txt", CORRECTED, "Corrected run")
+    first = tables(ORIGINAL / "flow_stress_vs_strain.txt", ORIGINAL)
+    second = tables(CORRECTED / "stress_strain.txt", CORRECTED)
+    atoms = dict(np.load(CORRECTED / "atoms.npz"))
+    plot_run(second, CORRECTED / "stress_strain.png", "Stress peaks at 6.14 GPa, just as slip spreads from the void", atoms)
     plot_comparison(first, second, ROOT / "results" / "comparison.png")
 
 

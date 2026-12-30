@@ -1,7 +1,4 @@
 numpy
 pandas
 matplotlib
-
-# Only for scripts/plot_snapshots.py:
 scipy
-ovito

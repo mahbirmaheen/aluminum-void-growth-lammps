@@ -6,7 +6,7 @@
 
 ![Growth strain against two versions of the ratio](results/figures/fig8_one_curve.png)
 
-*Growth strain at 10 K. The line is fitted only to the orange points. (a) The ratio fixed in the plan. (b) The same with the stress at the edge of the void, chosen after seeing the results.*
+*Growth strain at 10 K. The line is fitted only to the copies with an edited slip barrier (magenta). (a) The ratio fixed in the plan. (b) The same with the stress at the edge of the void, chosen after seeing the results. Copies with an edited surface energy are left out.*
 
 | Result | Value |
 |---|---|
@@ -23,6 +23,42 @@
 
 The full explanation is in the Word report: [`report/Aluminum_void_study.docx`](report/Aluminum_void_study.docx). The plan, with every later change and its reason, is in [`PLAN.md`](PLAN.md).
 
+## All figures
+
+The figure at the top is Figure 8 of the report. These are the others of the study.
+
+![A slice through one run at 300 K (Mishin 1999). Slip starts at the edge of the void, and then the void grows.](results/figures/fig1_void_growth.png)
+
+*A slice through one run at 300 K (Mishin 1999). Slip starts at the edge of the void, and then the void grows.*
+
+![The slip barrier of the published models (a) and of the edited copies (b).](results/figures/fig2_slip_barrier.png)
+
+*The slip barrier of the published models (a) and of the edited copies (b).*
+
+![Stress and void size at 300 K, mean of three runs per model.](results/figures/fig3_curves.png)
+
+*Stress and void size at 300 K, mean of three runs per model.*
+
+![Growth strain and highest stress at 300 K. White dots are single runs with different random seeds.](results/figures/fig4_models_and_seeds.png)
+
+*Growth strain and highest stress at 300 K. White dots are single runs with different random seeds.*
+
+![How well each of the nine properties orders the models. Black ranges: how far the value moves when any one model is left out.](results/figures/fig5_nine_properties.png)
+
+*How well each of the nine properties orders the models. Black ranges: how far the value moves when any one model is left out.*
+
+![The 11 published models at 10 K, against the slip barrier alone and against the ratio.](results/figures/fig6_published_models.png)
+
+*The 11 published models at 10 K, against the slip barrier alone and against the ratio.*
+
+![Copies of the Mishin 1999 model with one property changed. Blue: 10 K. Red: 300 K.](results/figures/fig7_edited_models.png)
+
+*Copies of the Mishin 1999 model with one property changed. Blue: 10 K. Red: 300 K.*
+
+![Checks at 300 K. In the larger box the two models tested change places.](results/figures/fig9_checks.png)
+
+*Checks at 300 K. In the larger box the two models tested change places.*
+
 ## Who did what
 
 The simulations were run on a cloud computer with four processor cores, not on Mahbir's PC. Claude, an AI model by Anthropic, planned the study, wrote the code, ran the simulations, analyzed the results and drafted the report, at Mahbir's request.
@@ -36,8 +72,8 @@ Not tried on a real Windows PC yet. A Windows build of LAMMPS (7 Feb 2024) under
 1. Install [Python](https://www.python.org/downloads/) 3.10 or newer (tick "Add python.exe to PATH"), [Git](https://git-scm.com/download/win), [VS Code](https://code.visualstudio.com/) with its Python extension, and [LAMMPS](https://docs.lammps.org/Install_windows.html) with the MANYBODY package.
 2. In a VS Code terminal:
    ```
-   git clone https://github.com/mahbirmaheen/lammps-aluminum-void-fracture.git
-   cd lammps-aluminum-void-fracture
+   git clone https://github.com/mahbirmaheen/aluminum-void-growth-lammps.git
+   cd aluminum-void-growth-lammps
    ```
 3. Choose **File > Open Folder** and open the folder `void-model-study`. In a new terminal:
    ```

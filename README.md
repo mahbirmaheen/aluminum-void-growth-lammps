@@ -10,7 +10,7 @@ Molecular dynamics (LAMMPS) of a nanometer-sized void in an aluminum crystal tha
 
 *A slice through one run at 300 K (Mishin 1999 model). The void keeps its shape until about 7 % strain. Then slip starts at its sides and the void grows.*
 
-**Read more:** [Word report, 12 pages](void-model-study/report/Aluminum_void_study.docx) · [study folder](void-model-study/) · [plan, written before the main runs](void-model-study/PLAN.md) · [first simulation](first-simulation/)
+**Read more:** [Word report with all 13 figures](void-model-study/report/Aluminum_void_study.docx) · [study folder](void-model-study/) · [plan, written before the main runs](void-model-study/PLAN.md) · [first simulation](first-simulation/)
 
 ## Main results
 
@@ -27,7 +27,7 @@ Molecular dynamics (LAMMPS) of a nanometer-sized void in an aluminum crystal tha
 
 ![Growth strain and highest stress of nine models](void-model-study/results/figures/fig4_models_and_seeds.png)
 
-*Two of the 11 models cannot keep the void open at 300 K, so nine are compared here. At 10 K all 11 can be used.*
+*Bars: mean of three runs. White dots: the single runs. Two of the 11 models cannot keep the void open at 300 K, so nine are compared here. At 10 K all 11 can be used.*
 
 ### 2. The slip barrier alone does not order the models, the ratio does
 
@@ -39,7 +39,7 @@ Molecular dynamics (LAMMPS) of a nanometer-sized void in an aluminum crystal tha
 
 ![Copies of one model with one property changed](void-model-study/results/figures/fig7_edited_models.png)
 
-*Copies of the Mishin 1999 model with one property changed at a time. At 10 K (blue) a higher slip barrier delays growth, and more stress brings it forward. Surface energy has only a small effect. At 300 K (orange) heat blurs the edits, and the effect of the stress almost disappears.*
+*Copies of the Mishin 1999 model with one property changed at a time. At 10 K (blue) a higher slip barrier delays growth, and more stress brings it forward. Surface energy has only a small effect. At 300 K (red) heat blurs the edits, and the effect of the stress almost disappears.*
 
 ## How far to trust it
 
@@ -49,7 +49,7 @@ Molecular dynamics (LAMMPS) of a nanometer-sized void in an aluminum crystal tha
 - **The strains are not values for real aluminum.** The pull is many orders of magnitude faster than a laboratory test, and pulling five times slower brings growth forward by almost 1 % strain.
 - **The literature check is not complete.** Scopus was not searched, and one related paper (Krasnikov and Mayer, 2015, [doi:10.1016/j.ijplas.2015.06.007](https://doi.org/10.1016/j.ijplas.2015.06.007)) could not be read in full.
 
-All limits are in section 7 of the report.
+All limits are in section 7 of the report, and all figures of the study are in the [study folder](void-model-study/README.md#all-figures).
 
 ## The first simulation
 
@@ -61,6 +61,8 @@ The project began with one simulation of a rectangular void between two moving g
 | Peak average stress | 7.38 GPa | 6.14 GPa |
 | Strain at the peak | 11.7 % | 8.2 % |
 
+![Stress in the original and the corrected run](first-simulation/results/comparison.png)
+
 ![Atoms at four strain levels in the corrected run](first-simulation/results/corrected_run/snapshots.png)
 
 *Corrected run. Top: tensile stress. Bottom: crystal structure; dark atoms are defects and void surfaces.*
@@ -70,8 +72,8 @@ The project began with one simulation of a rectangular void between two moving g
 You need [LAMMPS](https://docs.lammps.org/Install.html) with the MANYBODY package and Python 3.10 or newer.
 
 ```
-git clone https://github.com/mahbirmaheen/lammps-aluminum-void-fracture.git
-cd lammps-aluminum-void-fracture/void-model-study
+git clone https://github.com/mahbirmaheen/aluminum-void-growth-lammps.git
+cd aluminum-void-growth-lammps/void-model-study
 python -m pip install -r requirements.txt
 python run_study.py test
 python run_study.py analyze

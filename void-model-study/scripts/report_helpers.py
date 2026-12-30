@@ -97,13 +97,14 @@ nfig = ntab = 0
 
 
 def figure(name, text, width=16.2):
+    """name: a figure of the study, or the path of any other picture."""
     global nfig
     nfig += 1
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.keep_with_next = True
     p.paragraph_format.space_after = Pt(3)
-    pic = p.add_run().add_picture(str(RESULTS / "figures" / f"{name}.png"), width=Cm(width))
+    pic = p.add_run().add_picture(str(name if hasattr(name, "suffix") else RESULTS / "figures" / f"{name}.png"), width=Cm(width))
     pic._inline.docPr.set("descr", text.replace("**", ""))
     c = runs(doc.add_paragraph(), f"**Figure {nfig}.** {text}")
     c.paragraph_format.space_after = Pt(11)
