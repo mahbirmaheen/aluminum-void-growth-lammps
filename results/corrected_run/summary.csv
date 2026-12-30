@@ -1,0 +1,8 @@
+Property,Value
+Peak stress (GPa),6.14
+Strain at peak (%),8.2
+Step at peak,8200
+Stress at start (GPa),0.02
+Final strain (%),15.0
+Stress at final strain (GPa),3.34
+Slope from 0.2 to 2% strain (GPa),105

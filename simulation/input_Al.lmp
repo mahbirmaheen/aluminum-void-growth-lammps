@@ -1,0 +1,152 @@
+# =============================================================================
+# Void growth in single-crystal FCC aluminum, pulled along y (LAMMPS)
+#
+# Run from the top folder of the repository:
+#   mpirun -np 4 lmp -in simulation/input_Al.lmp
+# Quick test on a small box (about a minute), all on one line:
+#   lmp -in simulation/input_Al.lmp -var nx 24 -var ny 16 -var nz 3 -var voidx 4
+#       -var voidy 2 -var nequil 500 -var maxstrain 0.05 -var out output/test
+#
+# Units (metal): distance A, time ps, energy eV, pressure bar, temperature K
+# =============================================================================
+
+# ---- SETTINGS (each one can be changed with -var name value) ----------------
+variable  nx         index  100        # box length along x, in unit cells
+variable  ny         index  50         # box length along y (pulling direction)
+variable  nz         index  10         # box length along z
+variable  voidx      index  10         # void width along x, in unit cells
+variable  voidy      index  5          # void height along y, in unit cells
+variable  T          index  300.0      # temperature, K
+variable  rate       index  0.01       # strain rate, 1/ps  (0.01 /ps = 1e10 /s)
+variable  maxstrain  index  0.15       # final strain (change in length / starting length)
+variable  nequil     index  5000       # equilibration steps before pulling
+variable  seed       index  48279      # random seed for the velocities
+variable  pot        index  potentials/Al99.eam.alloy
+variable  out        index  output     # folder for the results
+
+variable  a          index  4.065      # lattice constant of this potential at 300 K, A
+                                       # (it is 4.05 A at 0 K; using 4.05 at 300 K
+                                       #  starts the crystal under compression)
+variable  dt         equal  0.001      # time step, ps (1 fs)
+variable  grip       equal  2          # grip thickness, unit cells
+
+# ---- INITIALISATION ---------------------------------------------------------
+units           metal
+dimension       3
+boundary        p s p                  # periodic in x and z, free surfaces in y
+atom_style      atomic
+timestep        ${dt}
+shell           mkdir ${out}
+log             ${out}/log.lammps
+
+# ---- CRYSTAL WITH A CENTRAL RECTANGULAR VOID --------------------------------
+lattice         fcc ${a}
+region          simbox block 0 ${nx} 0 ${ny} 0 ${nz} units lattice
+create_box      3 simbox               # types: 1 mobile, 2 bottom grip, 3 top grip
+create_atoms    1 box
+mass            * 26.9815
+
+variable  vx1  equal  (${nx}-${voidx})/2.0
+variable  vx2  equal  (${nx}+${voidx})/2.0
+variable  vy1  equal  (${ny}-${voidy})/2.0
+variable  vy2  equal  (${ny}+${voidy})/2.0
+region          void block ${vx1} ${vx2} ${vy1} ${vy2} INF INF units lattice
+delete_atoms    region void compress no
+reset_atoms     id
+
+# ---- GROUPS -----------------------------------------------------------------
+# The 0.1 margins keep the region edges away from the atom planes, so that no
+# plane can fall into two groups. "mobile" is everything that is not a grip.
+variable  gb   equal  ${grip}+0.1
+variable  gt   equal  ${ny}-${grip}-0.1
+region          bot block INF INF INF ${gb} INF INF units lattice
+region          top block INF INF ${gt} INF INF INF units lattice
+group           bot_atoms region bot
+group           top_atoms region top
+group           mobile subtract all bot_atoms top_atoms
+set             group bot_atoms type 2
+set             group top_atoms type 3
+
+# ---- POTENTIAL AND MINIMISATION ---------------------------------------------
+pair_style      eam/alloy
+pair_coeff      * * ${pot} Al Al Al
+
+fix             hold_b bot_atoms setforce 0.0 0.0 0.0
+fix             hold_t top_atoms setforce 0.0 0.0 0.0
+minimize        1.0e-10 1.0e-6 1000 10000
+unfix           hold_b
+unfix           hold_t
+
+# ---- GEOMETRY OF THE PULLED PART --------------------------------------------
+# Strain here is (change in length)/(starting length of the whole sample). The
+# grips are rigid, so the crystal between them is stretched a little more, by
+# Ly0/L0 = 1.09 times for the default box.
+variable  yb     equal  ${grip}*${a}             # innermost plane of the bottom grip
+variable  yt     equal  (${ny}-${grip})*${a}     # innermost plane of the top grip
+variable  Ly0    equal  ${ny}*${a}               # starting length of the whole sample
+variable  L0     equal  ${yt}-${yb}              # starting length between the grips
+variable  Area   equal  ${nx}*${nz}*${a}*${a}    # cross-section Lx*Lz (fixed)
+variable  vgrip  equal  ${rate}*${Ly0}/2.0       # speed of each grip, A/ps
+
+# ---- STRESS -----------------------------------------------------------------
+# compute stress/atom gives stress*volume in bar*A^3. It is POSITIVE in tension,
+# so no sign change is needed.
+compute         sa all stress/atom NULL
+compute         syy_sum mobile reduce sum c_sa[2]
+
+variable  strain    equal 0.0
+variable  Lmob      equal (v_L0+v_Ly0*v_strain)*(1.0-0.5*${a}/v_L0)  # length filled by mobile atoms
+# 1) average sigma_yy of the pulled part, void included in the volume, GPa
+variable  s_virial  equal c_syy_sum/(v_Area*v_Lmob)/10000.0
+# 2) independent check: pull on the grips divided by the cross-section, GPa
+variable  s_grip    equal (fcm(bot_atoms,y)-fcm(top_atoms,y))/2.0/v_Area*160.21766
+
+# Per-atom values for OVITO, GPa, using the ideal atomic volume a^3/4
+variable  om    equal ${a}^3/4.0*10000.0
+variable  syy   atom c_sa[2]/v_om
+variable  svm   atom sqrt(0.5*((c_sa[1]-c_sa[2])^2+(c_sa[2]-c_sa[3])^2+(c_sa[3]-c_sa[1])^2)+3.0*(c_sa[4]^2+c_sa[5]^2+c_sa[6]^2))/v_om
+
+# ---- EQUILIBRATION (grips at rest) ------------------------------------------
+# After minimisation half of the kinetic energy turns into potential energy, so
+# starting at 2*T brings the crystal to about T.
+variable  T2    equal 2.0*${T}
+velocity        mobile create ${T2} ${seed} mom yes rot yes dist gaussian
+compute         tmob mobile temp
+fix             eq mobile nvt temp ${T} ${T} 0.1
+
+thermo          100
+thermo_style    custom step c_tmob pe press lx ly lz v_s_virial v_s_grip
+run             ${nequil}
+unfix           eq
+reset_timestep  0
+
+# ---- PULLING ----------------------------------------------------------------
+variable  strain  equal step*${dt}*${rate}       # change in length / starting length
+variable  strainp equal 100.0*v_strain
+
+# Start the mobile atoms on a linear velocity profile, so the grips do not send
+# a shock wave into a crystal at rest.
+velocity        mobile ramp vy -${vgrip} ${vgrip} y ${yb} ${yt} sum yes units box
+
+# "units box" matters: the default of fix move is LATTICE units, which would
+# make the grips move 4.05 times faster than intended.
+fix             pull_b bot_atoms move linear 0.0 -${vgrip} 0.0 units box
+fix             pull_t top_atoms move linear 0.0  ${vgrip} 0.0 units box
+
+# The thermostat uses only the x and z velocities, so it does not act on the
+# pulling motion along y.
+compute         txz mobile temp/partial 1 0 1
+fix             nvt mobile nvt temp ${T} ${T} 0.1
+fix_modify      nvt temp txz
+
+# ---- OUTPUT -----------------------------------------------------------------
+thermo_style    custom step v_strainp c_txz pe press ly v_s_virial v_s_grip
+fix             curve all print 100 "$(step) $(v_strainp:%.4f) $(v_s_virial:%.6f) $(v_s_grip:%.6f) $(c_txz:%.2f)" &
+                file ${out}/stress_strain.txt screen no &
+                title "# step strain(%) stress_virial(GPa) stress_grip(GPa) T(K)"
+
+dump            vis all custom 1000 ${out}/void_Al.dump id type x y z v_syy v_svm
+dump_modify     vis sort id
+
+variable  nsteps equal round(${maxstrain}/(${rate}*${dt}))
+run             ${nsteps}

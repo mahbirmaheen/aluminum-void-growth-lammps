@@ -1,0 +1,17 @@
+# Results of your own runs
+output/
+*.dump
+*.restart
+log.lammps
+log.cite
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editors and systems
+.vscode/
+.DS_Store
+Thumbs.db
