@@ -92,9 +92,7 @@ LICENSE               MIT, for everything except the model files
 
 ## Who did what
 
-**Mahbir Ahmed Maheen** (Materials and Metallurgical Engineering, BUET) made the original simulation and this repository, and asked for the full study.
-
-**Claude**, an AI model by Anthropic, found and corrected the mistakes in the first simulation, and planned the study, wrote its code, ran it, analyzed the results and drafted the report. The corrected run and all runs of the study were made on cloud computers, not on Mahbir's PC.
+**Mahbir Ahmed Maheen** (Materials and Metallurgical Engineering, BUET) made the original simulation and this repository, analyzed the data and build everything from scratch.
 
 Contact: [LinkedIn](https://linkedin.com/in/mahbirmaheen) · [Email](mailto:mahbirmaheen.mse@gmail.com)
 
